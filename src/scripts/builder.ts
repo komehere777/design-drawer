@@ -1,7 +1,7 @@
 // 빌더: 테마 1개와 섹션 구성을 고르면 미리보기와 프롬프트가 함께 바뀐다.
 // 상태는 URL 해시(테마·섹션)와 localStorage(사이트 설명·만들 방식)에 둔다.
 import { buildPrompt, DEFAULT_STACK, STACKS, type StackId } from '../lib/prompt';
-import { decodeSelection, encodeSelection, toPromptSections } from '../lib/selection';
+import { decodeSelection, encodeSelection, toPromptSections, type PreviewFocus } from '../lib/selection';
 import type { SiteData } from '../lib/types';
 import { copyText, downloadText, flash } from './common';
 import { setupFrame } from './frames';
@@ -68,8 +68,11 @@ window.addEventListener('message', (e) => {
   frameReady = true;
   postPreview();
 });
-function postPreview() {
-  if (frameReady) frame.frame.contentWindow!.postMessage({ type: 'dd:render', ...selection() }, location.origin);
+/** focus를 주면 미리보기가 그 섹션으로 이동해 바뀐 곳을 강조한다. 미리보기 탭이 가려져 있으면 그냥 다시 그리기만 한다. */
+function postPreview(focus?: PreviewFocus) {
+  if (!frameReady) return;
+  const shown = !$('[data-pane="preview"]').hidden;
+  frame.frame.contentWindow!.postMessage({ type: 'dd:render', ...selection(), focus: shown ? focus : undefined }, location.origin);
 }
 
 // ── 그리기 ───────────────────────────────────────
@@ -109,11 +112,11 @@ function renderOutput() {
 }
 
 /** 상태가 바뀔 때마다 부른다. */
-function update(parts: { themes?: boolean; sections?: boolean } = {}) {
+function update(parts: { themes?: boolean; sections?: boolean } = {}, focus?: PreviewFocus) {
   if (parts.themes) renderThemes();
   if (parts.sections) renderSections();
   renderOutput();
-  postPreview();
+  postPreview(focus);
   history.replaceState(null, '', `#${encodeSelection(selection())}`);
   localStorage.setItem(STORE, JSON.stringify({ brief: state.brief, stack: state.stack }));
 }
@@ -142,7 +145,8 @@ $('[data-sections]').addEventListener('click', (e) => {
   } else {
     return;
   }
-  update({ sections: true });
+  // 켜져 있는 섹션이면 미리보기가 그 섹션을 따라가게 한다.
+  update({ sections: true }, state.on.has(type) ? { type, action: variant ? 'change' : 'move' } : undefined);
   // 다시 그린 뒤에도 누른 버튼에 초점이 남게 한다.
   const again = move ? `[data-type="${type}"] [data-move="${move.dataset.move}"]` : `[data-type="${type}"] [data-variant="${variant!.dataset.variant}"]`;
   const el = root.querySelector<HTMLButtonElement>(again);
@@ -155,7 +159,7 @@ $('[data-sections]').addEventListener('change', (e) => {
   const type = box.closest<HTMLElement>('[data-type]')!.dataset.type!;
   if (box.checked) state.on.add(type);
   else state.on.delete(type);
-  update({ sections: true });
+  update({ sections: true }, { type, action: box.checked ? 'add' : 'remove' });
   root.querySelector<HTMLElement>(`[data-type="${type}"] [data-toggle]`)?.focus();
 });
 

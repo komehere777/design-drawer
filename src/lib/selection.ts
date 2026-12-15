@@ -8,6 +8,12 @@ export interface Selection {
   sections: string[]; // "hero.split" 형식, 위에서 아래 순서
 }
 
+/** 빌더가 방금 건드린 섹션. 미리보기가 그 섹션으로 이동해서 무엇이 바뀌었는지 보여 준다. */
+export interface PreviewFocus {
+  type: string; // 섹션 종류 id (예: "faq")
+  action: 'add' | 'remove' | 'change' | 'move';
+}
+
 export function encodeSelection(sel: Selection): string {
   return `t=${encodeURIComponent(sel.theme)}&s=${sel.sections.map(encodeURIComponent).join(',')}`;
 }
