@@ -1,0 +1,65 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { url } from '../lib/url';
+import { STACKS } from '../lib/prompt';
+---
+<Layout title="빌더" current="builder" bare>
+  <div class="builder" data-builder data-data-url={url('/data.json')} data-preview-url={url('/preview/')}>
+    <aside class="bside" aria-label="디자인 고르기">
+      <div class="group">
+        <div class="group-head"><h2 class="group-title">1. 테마</h2><a class="small sub" href={url('/themes/')}>자세히 보기</a></div>
+        <div class="themepick" data-themes></div>
+      </div>
+
+      <div class="group">
+        <div class="group-head"><h2 class="group-title">2. 섹션</h2><button class="b b--sm" type="button" data-reset>처음 구성으로</button></div>
+        <p class="small sub">체크한 섹션이 위에서 아래 순서로 들어갑니다. 화살표로 순서를 바꾸세요.</p>
+        <div class="group" data-sections></div>
+      </div>
+
+      <div class="group">
+        <h2 class="group-title">3. 내 사이트 정보</h2>
+        <label class="field">어떤 사이트인가요?
+          <textarea class="textarea" data-brief placeholder="예: 우리 학교 코딩 동아리 신입 부원 모집 페이지. 활동 소개와 지원 방법을 알려 준다."></textarea>
+        </label>
+        <div class="field">만들 방식
+          <div class="radios">
+            {Object.entries(STACKS).map(([id, s]) => (
+              <label><input type="radio" name="stack" value={id} />{s.labelKo}<span>{s.hintKo}</span></label>
+            ))}
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="bmain">
+      <div class="bbar">
+        <div class="actions">
+          <div class="tabs" role="tablist" data-view>
+            <button type="button" role="tab" data-v="preview" aria-selected="true">미리보기</button>
+            <button type="button" role="tab" data-v="prompt" aria-selected="false">프롬프트</button>
+            <button type="button" role="tab" data-v="design" aria-selected="false">DESIGN.md</button>
+          </div>
+          <div class="tabs" role="group" aria-label="화면 크기" data-device>
+            <button type="button" data-w="1280" aria-selected="true">데스크톱</button>
+            <button type="button" data-w="390" aria-selected="false">모바일</button>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="b b--sm" type="button" data-act="link">링크 복사</button>
+          <button class="b b--sm" type="button" data-act="download">DESIGN.md 받기</button>
+          <button class="b b--sm b--primary" type="button" data-act="copy">프롬프트 복사</button>
+        </div>
+      </div>
+      <div class="bpane bpane--preview" data-pane="preview">
+        <div class="pf" data-pf data-mode="scroll" data-width="1280"><iframe title="조합한 페이지 미리보기"></iframe></div>
+      </div>
+      <div class="bpane" data-pane="prompt" hidden><pre class="code" data-out="prompt"></pre></div>
+      <div class="bpane" data-pane="design" hidden><pre class="code" data-out="design"></pre></div>
+    </section>
+  </div>
+  <noscript><p class="shell page">빌더를 쓰려면 자바스크립트가 필요합니다.</p></noscript>
+</Layout>
+<script>
+  import '../scripts/builder';
+</script>

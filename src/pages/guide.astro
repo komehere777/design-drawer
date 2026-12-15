@@ -1,0 +1,64 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { url } from '../lib/url';
+---
+<Layout title="사용법" current="guide">
+  <div class="shell page">
+    <header class="page-head">
+      <h1 class="h1">사용법</h1>
+      <p class="lead">디자인을 고르고, 복사하고, AI 도구에 붙여 넣는 세 단계입니다.</p>
+    </header>
+
+    <div class="prose">
+      <h2 class="h2">1. 디자인 고르기</h2>
+      <p><a href={url('/builder/')}>빌더</a>에서 테마 하나를 고르고, 페이지에 넣을 섹션을 체크한 다음 섹션마다 배치를 고릅니다. 오른쪽 미리보기가 바로 바뀌니 마음에 들 때까지 바꿔 보세요.</p>
+      <ul>
+        <li><strong>테마</strong>는 색, 글꼴, 모서리, 그림자처럼 사이트 전체에 적용되는 분위기입니다.</li>
+        <li><strong>섹션</strong>은 히어로, 기능 소개, 가격표처럼 페이지를 이루는 구역이고, 섹션마다 배치가 세 가지씩 있습니다.</li>
+        <li>"어떤 사이트인가요?" 칸에 사이트 주제를 한두 문장으로 적으면 AI가 그 내용에 맞는 문구를 씁니다.</li>
+      </ul>
+      <p class="note">미리보기에 나오는 "모아"는 예시로 넣은 가상의 서비스입니다. 실제 결과물에는 여러분이 적은 사이트 내용이 들어갑니다.</p>
+
+      <h2 class="h2">2. 복사하기</h2>
+      <p>빌더 오른쪽 위의 <strong>프롬프트 복사</strong>를 누르면 아래 내용이 한 번에 복사됩니다.</p>
+      <ul>
+        <li>사이트 설명과 만들 방식(HTML + CSS, Tailwind CSS, React)</li>
+        <li>고른 섹션의 순서와 배치 설명</li>
+        <li>고른 테마의 DESIGN.md 전체</li>
+      </ul>
+      <p><strong>링크 복사</strong>를 누르면 지금 구성을 그대로 담은 주소가 복사됩니다. 친구나 선생님에게 보내면 같은 화면이 열립니다.</p>
+
+      <h2 class="h2">3. AI 도구에 붙여 넣기</h2>
+
+      <h3 class="h3">채팅형 도구 (Claude, ChatGPT, Gemini 등)</h3>
+      <p>새 대화를 열고 복사한 프롬프트를 그대로 붙여 넣습니다. 결과가 나오면 미리보기와 비교해 보고, 다른 부분은 구체적으로 말해 고칩니다.</p>
+
+      <h3 class="h3">코딩 도구 (Claude Code, Cursor 등)</h3>
+      <ol>
+        <li>빌더에서 <strong>DESIGN.md 받기</strong>를 눌러 파일을 내려받고, 프로젝트 맨 위 폴더에 <code>DESIGN.md</code>라는 이름으로 둡니다.</li>
+        <li>프롬프트를 붙여 넣거나, 이미 파일을 두었다면 아래처럼 짧게 요청합니다.</li>
+      </ol>
+      <p class="say">DESIGN.md를 읽고 그 디자인 시스템을 따라서 첫 페이지를 만들어 줘.</p>
+
+      <h3 class="h3">화면 생성 도구 (v0, Lovable, Bolt 등)</h3>
+      <p>프롬프트를 그대로 붙여 넣습니다. 입력 길이 제한에 걸리면 DESIGN.md 부분을 먼저 보내고, 이어서 페이지 구성 부분을 보내세요.</p>
+
+      <h2 class="h2">이미 만든 사이트에 디자인만 입히기</h2>
+      <p><a href={url('/themes/')}>테마</a> 상세 페이지의 <strong>테마 적용 프롬프트 복사</strong>를 쓰세요. 내용과 구조는 그대로 두고 디자인만 바꾸도록 요청하는 프롬프트입니다.</p>
+
+      <h2 class="h2">섹션 하나만 추가하기</h2>
+      <p><a href={url('/sections/')}>섹션</a> 페이지에서 원하는 배치의 <strong>프롬프트 복사</strong>를 누르세요. 프로젝트에 있는 DESIGN.md를 따라 그 섹션만 만들도록 요청합니다.</p>
+
+      <h2 class="h2">결과가 미리보기와 다를 때</h2>
+      <ul>
+        <li>어디가 다른지 구체적으로 말합니다. "버튼이 둥글어야 하는데 네모야. DESIGN.md의 Components를 다시 확인해 줘."</li>
+        <li>한 번에 하나씩 고칩니다. 여러 가지를 한꺼번에 요청하면 놓치는 것이 생깁니다.</li>
+        <li>색이나 글꼴을 바꾸고 싶다면 DESIGN.md 파일의 값을 직접 고친 뒤 "DESIGN.md를 바꿨으니 다시 맞춰 줘"라고 요청합니다.</li>
+      </ul>
+
+      <h2 class="h2">DESIGN.md가 무엇인가요?</h2>
+      <p>디자인 시스템을 글로 적은 파일입니다. 위쪽에는 색, 글꼴, 간격 같은 값(토큰)이 정리되어 있고, 아래쪽에는 그 값을 어떻게 쓰는지 설명이 있습니다. AI가 읽고 따르기 쉽도록 만든 공개 형식이며, 여기서 받는 파일은 모두 <a href="https://github.com/google-labs-code/design.md" rel="noopener">google-labs-code/design.md</a> 스펙을 따릅니다.</p>
+      <p>프롬프트와 DESIGN.md는 영어로 되어 있지만, 한국어 문구로 사이트를 만들라는 지시와 한글 글꼴 규칙이 들어 있어 결과물은 한국어로 나옵니다.</p>
+    </div>
+  </div>
+</Layout>

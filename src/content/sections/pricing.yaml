@@ -1,0 +1,88 @@
+order: 8
+name: Pricing
+nameKo: 가격표
+descKo: 요금제나 참가비, 상품 구성을 비교해서 보여 줍니다.
+variants:
+  - id: three-tier
+    name: Three plan cards
+    nameKo: 요금제 세 장
+    descKo: 요금제 세 개를 카드로 나란히 놓고 가운데를 강조합니다.
+    spec: |
+      A centered heading block followed by three plan cards of equal height. Each card has the plan name, a large
+      price in the second-level headline style with a small muted "per month" unit, a one-line muted description, a
+      checklist of four features, and a full-width button at the bottom. The middle card is featured: it has a 2px
+      outline in the primary color, a small "most popular" badge next to the plan name, and the only primary button;
+      the other two cards use secondary buttons. Cards stack below 900px.
+    html: |
+      <section class="sec pricing-three-tier">
+        <div class="wrap">
+          <div class="sec-head sec-head--center">
+            <span class="eyebrow">요금</span>
+            <h2 class="t-h2">모임 크기에 맞게 고르세요</h2>
+            <p class="muted">30명까지는 계속 무료입니다. 카드 등록 없이 시작하세요.</p>
+          </div>
+          <div class="grid g3 plans">
+            <article class="card plan"><h3 class="t-h3">무료</h3><p class="price"><strong class="t-h2">0원</strong><span class="t-small muted">/ 월</span></p><p class="muted">작은 스터디와 소모임에</p><ul class="checks"><li>회원 30명까지</li><li>QR 출석</li><li>일정 공지</li><li>자료 1GB</li></ul><a class="btn btn--secondary btn--block" href="#">무료로 시작</a></article>
+            <article class="card plan plan--featured"><div class="row row--between"><h3 class="t-h3">동아리</h3><span class="badge">가장 인기</span></div><p class="price"><strong class="t-h2">9,900원</strong><span class="t-small muted">/ 월</span></p><p class="muted">정기 모임이 있는 동아리에</p><ul class="checks"><li>회원 150명까지</li><li>회비 정산</li><li>신입 모집</li><li>자료 20GB</li></ul><a class="btn btn--primary btn--block" href="#">한 달 무료 체험</a></article>
+            <article class="card plan"><h3 class="t-h3">연합</h3><p class="price"><strong class="t-h2">29,000원</strong><span class="t-small muted">/ 월</span></p><p class="muted">여러 모임을 함께 운영할 때</p><ul class="checks"><li>회원 무제한</li><li>모임 10개까지</li><li>통합 통계</li><li>전담 지원</li></ul><a class="btn btn--secondary btn--block" href="#">문의하기</a></article>
+          </div>
+        </div>
+      </section>
+  - id: comparison
+    name: Comparison table
+    nameKo: 비교 표
+    descKo: 기능별로 어떤 요금제에 들어 있는지 표로 비교합니다. 차이를 꼼꼼히 보여 줄 때 씁니다.
+    spec: |
+      A left-aligned heading block followed by a comparison table. The header row lists three plans, each with its
+      name in the third-level heading style and its monthly price in small muted text. The first column lists six
+      features; the other cells show a check mark, a dash, or a short value, centered. The middle plan's column is
+      tinted with a 10% mix of the primary color. Rows are separated by rules, with no vertical lines. When the
+      container is narrower than 600px the table keeps a 600px minimum width and scrolls horizontally inside it.
+    html: |
+      <section class="sec pricing-comparison">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="eyebrow">요금</span>
+            <h2 class="t-h2">요금제별 기능 비교</h2>
+          </div>
+          <div class="ptable-wrap">
+            <table class="ptable">
+              <thead><tr><th scope="col"><span class="t-label muted">기능</span></th><th scope="col"><span class="t-h3">무료</span><br /><span class="t-small muted">0원 / 월</span></th><th scope="col" class="is-featured"><span class="t-h3">동아리</span><br /><span class="t-small muted">9,900원 / 월</span></th><th scope="col"><span class="t-h3">연합</span><br /><span class="t-small muted">29,000원 / 월</span></th></tr></thead>
+              <tbody>
+                <tr><th scope="row">회원 수</th><td>30명</td><td class="is-featured">150명</td><td>무제한</td></tr>
+                <tr><th scope="row">QR 출석</th><td>✓</td><td class="is-featured">✓</td><td>✓</td></tr>
+                <tr><th scope="row">일정 공지</th><td>✓</td><td class="is-featured">✓</td><td>✓</td></tr>
+                <tr><th scope="row">회비 정산</th><td>—</td><td class="is-featured">✓</td><td>✓</td></tr>
+                <tr><th scope="row">신입 모집</th><td>—</td><td class="is-featured">✓</td><td>✓</td></tr>
+                <tr><th scope="row">통합 통계</th><td>—</td><td class="is-featured">—</td><td>✓</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+  - id: single
+    name: Single plan
+    nameKo: 단일 요금
+    descKo: 요금제가 하나일 때 씁니다. 왼쪽에 포함 내용을, 오른쪽에 가격 카드를 둡니다.
+    spec: |
+      A two-column section on the alternate surface color. Left: an eyebrow label, a second-level headline, a muted
+      paragraph, and a checklist of four things that are included. Right: one price card with the plan name, a very
+      large price with a small muted unit, a full-width primary button, and a small muted note under the button.
+      Below 900px the columns stack with the card last.
+    html: |
+      <section class="sec sec--alt pricing-single">
+        <div class="wrap split">
+          <div class="stack">
+            <span class="eyebrow">요금</span>
+            <h2 class="t-h2">요금제는 하나, 기능은 전부</h2>
+            <p class="muted">복잡한 비교 없이 모든 기능을 같은 가격에 씁니다.</p>
+            <ul class="checks"><li>회원 수 제한 없음</li><li>출석, 회비, 일정, 모집 전부 포함</li><li>자료 20GB</li><li>언제든 해지 가능</li></ul>
+          </div>
+          <article class="card plan">
+            <h3 class="t-h3">모아 전체 이용권</h3>
+            <p class="price"><span class="bento-num">9,900원</span><span class="t-small muted">/ 월</span></p>
+            <a class="btn btn--primary btn--block" href="#">한 달 무료 체험</a>
+            <p class="t-small muted center">카드 등록 없이 시작합니다</p>
+          </article>
+        </div>
+      </section>

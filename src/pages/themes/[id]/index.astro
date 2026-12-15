@@ -1,0 +1,81 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Layout from '../../../layouts/Layout.astro';
+import PreviewFrame from '../../../components/PreviewFrame.astro';
+import { loadSiteData } from '../../../lib/data';
+import { buildThemePrompt } from '../../../lib/prompt';
+import { encodeSelection } from '../../../lib/selection';
+import type { ThemeData } from '../../../lib/types';
+import { url } from '../../../lib/url';
+import { COLOR_KEYS } from '../../../lib/schema';
+
+export const getStaticPaths: GetStaticPaths = async () =>
+  (await loadSiteData()).themes.map((t) => ({ params: { id: t.id }, props: { theme: t } }));
+
+const { theme } = Astro.props as { theme: ThemeData };
+const data = await loadSiteData();
+const selection = encodeSelection({ theme: theme.id, sections: data.defaults.sections });
+const themePrompt = buildThemePrompt(theme.name, theme.designMd);
+const index = data.themes.findIndex((t) => t.id === theme.id);
+const prev = data.themes[(index - 1 + data.themes.length) % data.themes.length];
+const next = data.themes[(index + 1) % data.themes.length];
+---
+<Layout title={theme.nameKo} description={theme.summaryKo} current="themes">
+  <div class="shell page">
+    <p class="small sub" style="margin-bottom:12px"><a href={url('/themes/')}>테마</a> / {theme.nameKo}</p>
+    <div class="detail-head">
+      <div>
+        <h1 class="h1">{theme.nameKo} <span class="en">{theme.name}</span></h1>
+        <p class="lead">{theme.summaryKo}</p>
+        <p class="sub"><strong>이런 사이트에 어울려요:</strong> {theme.bestFor}</p>
+        <div class="chips">{theme.tags.map((t) => <span class="chip">{t}</span>)}</div>
+        <div class="actions">
+          <a class="b b--primary" href={`${url('/builder/')}#${selection}`}>이 테마로 빌더 열기</a>
+          <button class="b" type="button" data-copy="#design-md">DESIGN.md 복사</button>
+          <a class="b" href={url(`/themes/${theme.id}/DESIGN.md`)} download="DESIGN.md">내려받기</a>
+          <button class="b" type="button" data-copy="#theme-prompt">테마 적용 프롬프트 복사</button>
+        </div>
+        <p class="small sub">이미 만든 사이트에 디자인만 입히려면 "테마 적용 프롬프트"를, 처음부터 만들려면 빌더를 쓰세요.</p>
+      </div>
+      <div class="swatches" aria-label="색 토큰">
+        {COLOR_KEYS.map((k) => (
+          <div class="swatch"><i style={`--c:${theme.vars[`--color-${k}`]}`}></i><b>{k}</b><span>{theme.vars[`--color-${k}`]}</span></div>
+        ))}
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="tabs" role="tablist" data-tabs>
+        <button type="button" role="tab" data-tab="tab-page" aria-selected="true">페이지 미리보기</button>
+        <button type="button" role="tab" data-tab="tab-kit" aria-selected="false">컴포넌트 시트</button>
+        <button type="button" role="tab" data-tab="tab-md" aria-selected="false">DESIGN.md</button>
+      </div>
+      <div class="tabs" role="group" aria-label="화면 크기" data-device>
+        <button type="button" data-w="1280" aria-selected="true">데스크톱</button>
+        <button type="button" data-w="390" aria-selected="false">모바일</button>
+      </div>
+    </div>
+
+    <div id="tab-page" class="stage"><PreviewFrame eager title={`${theme.nameKo} 페이지 미리보기`} query={selection} /></div>
+    <div id="tab-kit" class="stage" hidden><PreviewFrame title={`${theme.nameKo} 컴포넌트 시트`} query={`t=${theme.id}&kit=1`} /></div>
+    <div id="tab-md" hidden><pre class="code" id="design-md">{theme.designMd}</pre></div>
+    <pre id="theme-prompt" hidden>{themePrompt}</pre>
+
+    <div class="toolbar" style="margin-top:40px">
+      <a class="b" href={url(`/themes/${prev.id}/`)}>← {prev.nameKo}</a>
+      <a class="b" href={url(`/themes/${next.id}/`)}>{next.nameKo} →</a>
+    </div>
+  </div>
+</Layout>
+<script>
+  import { setupFrame } from '../../../scripts/frames';
+
+  // 데스크톱/모바일 전환: 미리보기 틀의 기준 너비를 바꾼다.
+  const device = document.querySelector<HTMLElement>('[data-device]')!;
+  device.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-w]');
+    if (!btn) return;
+    for (const b of device.querySelectorAll('button')) b.setAttribute('aria-selected', String(b === btn));
+    document.querySelectorAll<HTMLElement>('.stage [data-pf]').forEach((el) => setupFrame(el).setWidth(Number(btn.dataset.w)));
+  });
+</script>

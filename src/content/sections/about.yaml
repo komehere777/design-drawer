@@ -1,0 +1,74 @@
+order: 5
+name: About
+nameKo: 소개
+descKo: 누가, 왜 만들었는지 이야기합니다. 팀이나 개인을 소개할 때 씁니다.
+variants:
+  - id: story
+    name: Story split
+    nameKo: 이야기
+    descKo: 왼쪽에 큰 제목, 오른쪽에 긴 글을 둡니다. 만든 이유를 글로 풀어 쓸 때 좋습니다.
+    spec: |
+      A two-column section aligned to the top, on the alternate surface color. Left: an eyebrow label and a
+      second-level headline. Right, wider than the left: two paragraphs in the large body style, then a signature block
+      with a round avatar, a name, and a role. Below 900px the columns stack.
+    html: |
+      <section class="sec sec--alt about-story">
+        <div class="wrap split split--top split--wide-right">
+          <div class="stack">
+            <span class="eyebrow">만든 이유</span>
+            <h2 class="t-h2">동아리 회장을 해 본 사람들이 만들었습니다</h2>
+          </div>
+          <div class="stack stack--lg">
+            <p class="t-lead">출석부는 엑셀에, 회비는 메신저에, 공지는 단체방에 흩어져 있었습니다. 모임을 준비하는 시간보다 정리하는 시간이 더 길었죠.</p>
+            <p class="t-lead muted">그래서 운영진이 매주 반복하는 일을 한곳에 모았습니다. 모아는 모임이 모임다워지는 데 시간을 쓰도록 돕습니다.</p>
+            <div class="person"><span class="avatar">한</span><div><strong>한지우</strong><span class="t-small muted">모아 대표, 전 코딩 동아리 회장</span></div></div>
+          </div>
+        </div>
+      </section>
+  - id: team
+    name: Team grid
+    nameKo: 팀 소개
+    descKo: 구성원을 사진과 이름, 역할로 나열합니다.
+    spec: |
+      A centered heading block followed by a four-column grid of team members. Each member has a square portrait
+      placeholder (a media panel with the person's initial in a large round avatar at its center), then the name in
+      bold and the role in small muted text. The grid becomes two columns below 900px and one column below 560px.
+    html: |
+      <section class="sec about-team">
+        <div class="wrap">
+          <div class="sec-head sec-head--center">
+            <span class="eyebrow">팀</span>
+            <h2 class="t-h2">모아를 만드는 사람들</h2>
+          </div>
+          <div class="grid g4">
+            <div class="member"><div class="media media--sq media--flat"><span class="avatar avatar--lg">한</span></div><strong>한지우</strong><span class="t-small muted">대표 · 제품</span></div>
+            <div class="member"><div class="media media--sq media--flat"><span class="avatar avatar--lg">서</span></div><strong>서민재</strong><span class="t-small muted">개발</span></div>
+            <div class="member"><div class="media media--sq media--flat"><span class="avatar avatar--lg">윤</span></div><strong>윤하린</strong><span class="t-small muted">디자인</span></div>
+            <div class="member"><div class="media media--sq media--flat"><span class="avatar avatar--lg">오</span></div><strong>오태경</strong><span class="t-small muted">고객 지원</span></div>
+          </div>
+        </div>
+      </section>
+  - id: timeline
+    name: Timeline
+    nameKo: 연혁
+    descKo: 걸어온 길을 시간순으로 보여 줍니다. 동아리 역사나 프로젝트 진행 과정에 어울립니다.
+    spec: |
+      A left-aligned heading block followed by a vertical timeline of four milestones. A vertical line runs down the
+      left edge with a filled dot in the primary color at each milestone. Each milestone has a small muted date
+      label, a third-level heading, and one muted sentence. The timeline is limited to a readable width and is not
+      centered.
+    html: |
+      <section class="sec about-timeline">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="eyebrow">연혁</span>
+            <h2 class="t-h2">작은 출석부에서 시작했습니다</h2>
+          </div>
+          <ol class="timeline">
+            <li><span class="t-label muted">2023년 3월</span><h3 class="t-h3">동아리 출석부로 시작</h3><p class="muted">코딩 동아리 한 곳에서 쓰려고 만든 QR 출석부가 첫 버전입니다.</p></li>
+            <li><span class="t-label muted">2024년 9월</span><h3 class="t-h3">회비 정산 추가</h3><p class="muted">가장 많은 요청을 받은 기능을 넣고 교내 30개 모임으로 늘었습니다.</p></li>
+            <li><span class="t-label muted">2025년 3월</span><h3 class="t-h3">다른 학교로 확장</h3><p class="muted">전국 12개 대학의 동아리와 스터디가 쓰기 시작했습니다.</p></li>
+            <li><span class="t-label muted">2026년 3월</span><h3 class="t-h3">신입 모집 기능 출시</h3><p class="muted">지원서 접수부터 면접 일정까지 한곳에서 진행합니다.</p></li>
+          </ol>
+        </div>
+      </section>

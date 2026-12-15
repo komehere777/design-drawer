@@ -1,0 +1,20 @@
+---
+import PreviewFrame from './PreviewFrame.astro';
+import type { ThemeData } from '../lib/types';
+import { url } from '../lib/url';
+import { THUMB_SECTIONS } from '../site.config';
+
+interface Props { theme: ThemeData }
+const { theme } = Astro.props;
+---
+<a class="tcard" href={url(`/themes/${theme.id}/`)} data-theme-card data-mode={theme.mode} data-tags={theme.tags.join(',')}>
+  <PreviewFrame mode="crop" title={`${theme.nameKo} 미리보기`} query={`t=${theme.id}&s=${THUMB_SECTIONS.join(',')}`} />
+  <div class="tcard-body">
+    <div class="tcard-title">
+      <h3 class="h3">{theme.nameKo} <span class="en">{theme.name}</span></h3>
+      <span class="dots" aria-hidden="true">{theme.palette.map((c) => <i style={`background:${c}`} />)}</span>
+    </div>
+    <p class="sub small">{theme.summaryKo}</p>
+    <div class="chips">{theme.tags.map((t) => <span class="chip">{t}</span>)}</div>
+  </div>
+</a>

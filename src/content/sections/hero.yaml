@@ -1,0 +1,93 @@
+order: 2
+name: Hero
+nameKo: 히어로
+descKo: 방문자가 처음 보는 영역입니다. 무엇을 하는 사이트인지 한 문장으로 말합니다.
+variants:
+  - id: centered
+    name: Centered with product preview
+    nameKo: 가운데 정렬 + 화면 미리보기
+    descKo: 제목과 버튼을 가운데 모으고 그 아래 제품 화면을 크게 보여 줍니다.
+    spec: |
+      Everything is centered. From top to bottom: a small badge announcing something new, a display-size headline
+      of one or two lines, a muted lead paragraph no wider than about 36em, a row with a primary and a secondary
+      button, and then a large visual about 920px wide that sits below the buttons. For a product or service,
+      draw a stylized app window with CSS; for any other kind of site, use a wide media placeholder panel instead. Below 560px the buttons stay side by side if they fit, otherwise they stack, and the preview keeps the full container width.
+    html: |
+      <section class="sec hero hero-centered">
+        <div class="wrap stack stack--center">
+          <span class="badge">새 학기 모집 기능 출시</span>
+          <h1 class="t-display">모임 운영, 이제 한곳에서 끝내세요</h1>
+          <p class="t-lead muted">출석 확인부터 회비 정산, 일정 공지까지. 동아리와 스터디 운영에 필요한 일을 모아가 대신 챙깁니다.</p>
+          <div class="row row--center">
+            <a class="btn btn--primary" href="#">무료로 시작하기</a>
+            <a class="btn btn--secondary" href="#">둘러보기</a>
+          </div>
+          <div class="mock hero-mock" aria-hidden="true">
+            <div class="mock-bar"><i></i><i></i><i></i></div>
+            <div class="mock-body">
+              <div class="mock-side"><b class="w60"></b><b></b><b class="w80"></b><b></b><b class="w80"></b></div>
+              <div class="mock-main"><b class="w60"></b><div class="mock-cards"><span></span><span></span><span></span></div><b></b><b class="w80"></b><b></b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+  - id: split
+    name: Split with media
+    nameKo: 좌우 분할
+    descKo: 왼쪽에 글, 오른쪽에 화면을 나란히 둡니다. 제품이나 서비스를 소개할 때 가장 무난합니다.
+    spec: |
+      A two-column layout, vertically centered. Left column: an eyebrow label, a display-size headline, a muted lead
+      paragraph, a row with a primary and a secondary button, and a small social-proof line (three overlapping
+      avatars plus one sentence). Right column: one large visual. For a product or service, draw a stylized app window with CSS; for any
+      other kind of site, use a media placeholder panel instead.
+      Below 900px the columns stack with the text first and the preview second.
+    html: |
+      <section class="sec hero hero-split">
+        <div class="wrap split">
+          <div class="stack">
+            <span class="eyebrow">동아리·스터디 모임 관리</span>
+            <h1 class="t-display">모임 운영, 한곳에서 끝내세요</h1>
+            <p class="t-lead muted">출석 확인부터 회비 정산, 일정 공지까지. 운영에 필요한 일을 모아가 대신 챙깁니다.</p>
+            <div class="row">
+              <a class="btn btn--primary" href="#">무료로 시작하기</a>
+              <a class="btn btn--secondary" href="#">둘러보기</a>
+            </div>
+            <div class="row">
+              <div class="avatars" aria-hidden="true"><span class="avatar">김</span><span class="avatar">이</span><span class="avatar">박</span></div>
+              <span class="t-small muted">전국 320개 동아리가 쓰고 있어요</span>
+            </div>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <div class="mock-bar"><i></i><i></i><i></i></div>
+            <div class="mock-body">
+              <div class="mock-side"><b class="w60"></b><b></b><b class="w80"></b><b></b></div>
+              <div class="mock-main"><b class="w60"></b><div class="mock-cards"><span></span><span></span><span></span></div><b></b><b class="w80"></b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+  - id: statement
+    name: Typographic statement
+    nameKo: 큰 글자 선언
+    descKo: 이미지 없이 아주 큰 제목 하나로 승부합니다. 포트폴리오나 스튜디오 사이트에 어울립니다.
+    spec: |
+      A left-aligned, typography-only hero with no image. An eyebrow label, then a headline set about 25% larger
+      than the normal display size and limited to roughly 14em wide so it wraps into two or three strong lines,
+      then a row with a primary and a secondary button. Below that, a three-column row of short facts, each with a
+      top border, a small label, and one line of text. Below 560px the facts stack into one column.
+    html: |
+      <section class="sec hero hero-statement">
+        <div class="wrap stack stack--lg">
+          <span class="eyebrow">2026 봄 학기</span>
+          <h1 class="t-display">모이는 일은 쉽게, 함께하는 시간은 길게.</h1>
+          <div class="row">
+            <a class="btn btn--primary" href="#">무료로 시작하기</a>
+            <a class="btn btn--secondary" href="#">소개서 받기</a>
+          </div>
+          <div class="facts">
+            <div><span class="t-label muted">누가 쓰나요</span><span>대학 동아리와 스터디 320곳</span></div>
+            <div><span class="t-label muted">무엇을 하나요</span><span>출석, 회비, 일정을 한 화면에서</span></div>
+            <div><span class="t-label muted">얼마인가요</span><span>30명까지는 계속 무료</span></div>
+          </div>
+        </div>
+      </section>

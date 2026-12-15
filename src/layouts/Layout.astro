@@ -1,0 +1,75 @@
+---
+import '../styles/site.css';
+import { SITE } from '../site.config';
+import { url } from '../lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  current?: 'themes' | 'sections' | 'builder' | 'guide';
+  bare?: boolean; // 빌더처럼 화면을 꽉 채우는 페이지는 꼬리말을 뺀다
+}
+const { title, description = SITE.description, current, bare = false } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — ${SITE.tagline}`;
+const menu = [
+  { id: 'themes', label: '테마', href: url('/themes/') },
+  { id: 'sections', label: '섹션', href: url('/sections/') },
+  { id: 'guide', label: '사용법', href: url('/guide/') },
+];
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  </head>
+  <body data-base={url('/')}>
+    <header class="top">
+      <div class="shell shell--wide top-row">
+        <a class="brand" href={url('/')}><img src={url('/favicon.svg')} alt="" /><span>{SITE.name}</span></a>
+        <nav class="menu" aria-label="주요 메뉴">
+          {menu.map((m) => <a href={m.href} aria-current={current === m.id ? 'page' : undefined}>{m.label}</a>)}
+          <a class="menu-cta" href={url('/builder/')} aria-current={current === 'builder' ? 'page' : undefined}>빌더</a>
+          <button class="menu-share" type="button" data-share aria-haspopup="dialog" aria-label="사이트 주소와 QR 코드 보기" title="사이트 주소와 QR 코드 보기">
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="2.5" width="5.5" height="5.5" rx="1"/><rect x="12" y="2.5" width="5.5" height="5.5" rx="1"/><rect x="2.5" y="12" width="5.5" height="5.5" rx="1"/><path d="M12 12h2.2v2.2H12zM15.3 15.3h2.2v2.2h-2.2zM15.3 12h2.2M12 17.5h1.6" stroke-linecap="round"/></svg>
+            <span data-share-addr>주소 · QR</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+    <dialog class="share" data-share-dialog aria-labelledby="share-title">
+      <div class="share-head">
+        <h2 id="share-title">휴대폰으로 열기</h2>
+        <form method="dialog"><button class="b b--sm" aria-label="닫기">닫기</button></form>
+      </div>
+      <div class="tabs" role="group" aria-label="어느 주소를 보여 줄지" data-share-target>
+        <button type="button" data-target="home" aria-selected="true">사이트 첫 화면</button>
+        <button type="button" data-target="page" aria-selected="false">지금 보는 화면</button>
+      </div>
+      <div class="share-qr" data-share-qr></div>
+      <p class="share-url" data-share-url></p>
+      <div class="share-foot">
+        <span class="small sub">카메라로 QR을 비추거나 주소를 직접 입력하세요.</span>
+        <button class="b b--sm" type="button" data-share-copy>주소 복사</button>
+      </div>
+    </dialog>
+    <main>
+      <slot />
+    </main>
+    {!bare && (
+      <footer class="foot">
+        <div class="shell foot-row">
+          <span>{SITE.name} · 테마와 섹션은 모두 직접 만든 예시이며 자유롭게 써도 됩니다.</span>
+          <span>DESIGN.md 형식: <a href="https://github.com/google-labs-code/design.md" rel="noopener">google-labs-code/design.md</a></span>
+        </div>
+      </footer>
+    )}
+    <script>
+      import '../scripts/common';
+    </script>
+  </body>
+</html>

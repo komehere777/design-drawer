@@ -1,0 +1,63 @@
+order: 3
+name: Social proof
+nameKo: 신뢰 로고·통계
+descKo: 누가 쓰고 있는지, 숫자로는 어느 정도인지 보여 줘서 믿음을 줍니다.
+variants:
+  - id: logos
+    name: Logo row
+    nameKo: 로고 한 줄
+    descKo: 사용하는 단체나 협력사 이름을 한 줄로 나열합니다. 히어로 바로 아래에 두면 좋습니다.
+    spec: |
+      A short, low-height band. One centered line of small muted text states who uses the product, and below it a
+      centered, wrapping row of five organization names set as text wordmarks in the muted color (no real logos,
+      no images). Alternate the wordmark styling, bold and normal case next to light uppercase with wide tracking,
+      so they read as different brands.
+    html: |
+      <section class="sec sec--tight proof-logos">
+        <div class="wrap">
+          <p class="t-small muted center">전국 320개 동아리와 스터디가 모아로 모임을 운영합니다</p>
+          <ul class="logos" aria-label="사용 단체">
+            <li>한빛코딩</li><li>Northwind</li><li>새벽독서회</li><li>Lumen Lab</li><li>산들산악회</li>
+          </ul>
+        </div>
+      </section>
+  - id: stats
+    name: Stat band
+    nameKo: 숫자 띠
+    descKo: 핵심 숫자 네 개를 크게 보여 줍니다. 성과가 분명할 때 효과적입니다.
+    spec: |
+      A band on the alternate surface color with four statistics in a four-column grid. Each statistic has a large
+      number in the second-level headline style and a one-line muted description under it, with a vertical rule on
+      its left edge. The grid becomes two columns below 900px and one column below 560px.
+    html: |
+      <section class="sec sec--tight sec--alt proof-stats">
+        <div class="wrap grid g4 stats">
+          <div class="stat"><strong class="t-h2">320곳</strong><span class="muted">모아를 쓰는 동아리·스터디</span></div>
+          <div class="stat"><strong class="t-h2">12,400명</strong><span class="muted">매주 출석하는 회원</span></div>
+          <div class="stat"><strong class="t-h2">98%</strong><span class="muted">한 학기 뒤에도 계속 사용</span></div>
+          <div class="stat"><strong class="t-h2">3분</strong><span class="muted">모임을 처음 만드는 데 걸리는 시간</span></div>
+        </div>
+      </section>
+  - id: split
+    name: Statement with stat cards
+    nameKo: 문장 + 숫자 카드
+    descKo: 왼쪽에 한 문장, 오른쪽에 숫자 카드 세 장을 둡니다.
+    spec: |
+      A two-column section. Left: an eyebrow label, a second-level headline, and a short muted paragraph. Right: three
+      cards in a row, each showing one large number in the second-level headline style with a short muted caption.
+      Below 900px the columns stack and the cards stay in a row of three until 560px, where they stack.
+    html: |
+      <section class="sec proof-split">
+        <div class="wrap split">
+          <div class="stack">
+            <span class="eyebrow">숫자로 보는 모아</span>
+            <h2 class="t-h2">운영진의 시간을 매주 4시간씩 돌려드립니다</h2>
+            <p class="muted">출석부 정리와 회비 확인에 쓰던 시간을 모임 준비에 쓰세요.</p>
+          </div>
+          <div class="grid g3">
+            <div class="card stat"><strong class="t-h2">4시간</strong><span class="t-small muted">매주 줄어드는 운영 시간</span></div>
+            <div class="card stat"><strong class="t-h2">98%</strong><span class="t-small muted">다음 학기 재사용률</span></div>
+            <div class="card stat"><strong class="t-h2">320곳</strong><span class="t-small muted">사용 중인 모임</span></div>
+          </div>
+        </div>
+      </section>

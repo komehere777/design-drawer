@@ -1,0 +1,83 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PreviewFrame from '../components/PreviewFrame.astro';
+import { loadSiteData } from '../lib/data';
+import { buildSectionPrompt } from '../lib/prompt';
+import { url } from '../lib/url';
+
+const data = await loadSiteData();
+const theme = data.defaults.theme;
+const typeOrder = data.sectionTypes.map((t) => t.id);
+
+// 기본 구성에서 이 종류만 해당 변형으로 바꾼(없으면 제자리에 끼워 넣은) 구성.
+function withVariant(typeId: string, variantId: string): string {
+  const byType = new Map(data.defaults.sections.map((k) => [k.split('.')[0], k]));
+  byType.set(typeId, `${typeId}.${variantId}`);
+  return typeOrder.filter((t) => byType.has(t)).map((t) => byType.get(t)).join(',');
+}
+---
+<Layout title="섹션" current="sections">
+  <div class="shell page" style="padding-bottom:0">
+    <header class="page-head" style="margin-bottom:20px">
+      <h1 class="h1">섹션</h1>
+      <p class="lead">페이지를 이루는 구역별 디자인입니다. 위에서 테마를 바꾸면 모든 미리보기가 그 테마로 바뀝니다.</p>
+    </header>
+  </div>
+  <div class="sticky-bar">
+    <div class="shell sticky-row">
+      <label class="actions small"><strong>테마</strong>
+        <select class="select" data-theme-select>
+          {data.themes.map((t) => <option value={t.id} selected={t.id === theme}>{t.nameKo}</option>)}
+        </select>
+      </label>
+      <nav class="jump" aria-label="섹션 종류">{data.sectionTypes.map((t) => <a href={`#${t.id}`}>{t.nameKo}</a>)}</nav>
+    </div>
+  </div>
+  <div class="shell" style="padding-bottom:64px">
+    {data.sectionTypes.map((type) => (
+      <section class="stype" id={type.id}>
+        <div><h2 class="h2">{type.nameKo} <span class="en">{type.name}</span></h2><p class="sub">{type.descKo}</p></div>
+        {type.variants.map((v) => (
+          <article class="svar">
+            <div class="svar-info">
+              <h3 class="h3">{v.nameKo}</h3>
+              <p class="sub small">{v.descKo}</p>
+              <div class="actions">
+                <button class="b b--sm" type="button" data-copy={`#p-${type.id}-${v.id}`}>프롬프트 복사</button>
+                <a class="b b--sm" data-builder-link href={`${url('/builder/')}#t=${theme}&s=${withVariant(type.id, v.id)}`}>빌더에 넣기</a>
+              </div>
+              <pre id={`p-${type.id}-${v.id}`} hidden>{buildSectionPrompt({ typeName: type.name, variantName: v.name, spec: v.spec })}</pre>
+            </div>
+            <PreviewFrame title={`${type.nameKo}: ${v.nameKo}`} query={`t=${theme}&s=${type.id}.${v.id}`} />
+          </article>
+        ))}
+      </section>
+    ))}
+  </div>
+</Layout>
+<script>
+  // 테마 선택기: 모든 미리보기와 "빌더에 넣기" 링크의 테마를 바꾼다.
+  const select = document.querySelector<HTMLSelectElement>('[data-theme-select]')!;
+  const swap = (value: string, theme: string) => value.replace(/([?#&]t=)[^&]*/, `$1${theme}`);
+
+  function apply(theme: string) {
+    document.querySelectorAll<HTMLIFrameElement>('.svar iframe').forEach((f) => {
+      const next = swap(f.getAttribute('src')!, theme);
+      if (f.getAttribute('src') !== next) f.setAttribute('src', next);
+    });
+    document.querySelectorAll<HTMLAnchorElement>('[data-builder-link]').forEach((a) => a.setAttribute('href', swap(a.getAttribute('href')!, theme)));
+  }
+
+  select.addEventListener('change', () => {
+    apply(select.value);
+    const u = new URL(location.href);
+    u.searchParams.set('t', select.value);
+    history.replaceState(null, '', u);
+  });
+
+  const initial = new URLSearchParams(location.search).get('t');
+  if (initial && [...select.options].some((o) => o.value === initial) && initial !== select.value) {
+    select.value = initial;
+    apply(initial);
+  }
+</script>

@@ -1,0 +1,71 @@
+order: 1
+name: Navigation
+nameKo: 내비게이션
+descKo: 로고와 메뉴, 주요 버튼이 들어가는 맨 위 영역입니다.
+variants:
+  - id: simple
+    name: Simple bar
+    nameKo: 기본 바
+    descKo: 로고는 왼쪽, 메뉴와 버튼은 오른쪽에 두는 가장 흔한 구성입니다.
+    spec: |
+      A full-width top bar with a bottom border. The logo (a small square mark plus the site name) sits on the left,
+      four text links sit in the middle, and two small buttons sit on the right: a secondary "log in" and a primary
+      call to action. The bar is about 72px tall and its content is constrained to the page container.
+      Below 720px the links and the secondary button are replaced by a single square menu button; the primary button stays.
+    html: |
+      <header class="nav nav-simple">
+        <div class="wrap nav-row">
+          <a class="logo" href="#"><span class="logo-mark"></span>모아</a>
+          <nav class="nav-links" aria-label="주요 메뉴"><a href="#">기능</a><a href="#">요금</a><a href="#">후기</a><a href="#">문의</a></nav>
+          <div class="row">
+            <a class="btn btn--secondary btn--sm nav-hide-sm" href="#">로그인</a>
+            <a class="btn btn--primary btn--sm" href="#">시작하기</a>
+            <button class="nav-menu" type="button" aria-label="메뉴 열기"></button>
+          </div>
+        </div>
+      </header>
+  - id: centered
+    name: Centered logo with link bar
+    nameKo: 가운데 로고
+    descKo: 로고를 가운데 크게 두고 메뉴를 그 아래 한 줄로 놓습니다. 잡지나 브랜드 사이트에 어울립니다.
+    spec: |
+      A two-row header. The top row is a three-column grid: a short muted tagline on the left, the logo centered,
+      and one small primary button on the right. The second row is a centered line of five text links with a border
+      above and below it, like a magazine masthead. Below 720px the tagline and the link row are hidden and a menu
+      button appears next to the primary button.
+    html: |
+      <header class="nav nav-centered">
+        <div class="wrap">
+          <div class="nav-top">
+            <span class="t-small muted nav-hide-sm">동아리·스터디 모임 관리</span>
+            <a class="logo" href="#"><span class="logo-mark"></span>모아</a>
+            <div class="row">
+              <a class="btn btn--primary btn--sm" href="#">시작하기</a>
+              <button class="nav-menu" type="button" aria-label="메뉴 열기"></button>
+            </div>
+          </div>
+          <nav class="nav-links nav-links--bar" aria-label="주요 메뉴"><a href="#">소개</a><a href="#">기능</a><a href="#">요금</a><a href="#">후기</a><a href="#">문의</a></nav>
+        </div>
+      </header>
+  - id: pill
+    name: Floating pill
+    nameKo: 떠 있는 캡슐
+    descKo: 화면 가장자리에서 띄운 둥근 캡슐 안에 메뉴를 담습니다. 가볍고 현대적인 인상을 줍니다.
+    spec: |
+      A floating capsule-shaped bar inset from the page edges with a top margin, using the card surface, a border,
+      the card shadow, and the same corner radius as the primary button. Inside: logo on the left, four text links
+      in the middle, and one small primary button on the right. It does not span the full width; it is constrained
+      to the page container. Below 720px the links collapse into a menu button.
+    html: |
+      <header class="nav nav-pill">
+        <div class="wrap">
+          <div class="nav-row nav-capsule">
+            <a class="logo" href="#"><span class="logo-mark"></span>모아</a>
+            <nav class="nav-links" aria-label="주요 메뉴"><a href="#">기능</a><a href="#">요금</a><a href="#">후기</a><a href="#">문의</a></nav>
+            <div class="row">
+              <a class="btn btn--primary btn--sm" href="#">시작하기</a>
+              <button class="nav-menu" type="button" aria-label="메뉴 열기"></button>
+            </div>
+          </div>
+        </div>
+      </header>

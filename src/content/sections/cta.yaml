@@ -1,0 +1,74 @@
+order: 11
+name: Call to action
+nameKo: CTA (행동 유도)
+descKo: 페이지 끝에서 방문자에게 다음 행동을 한 번 더 권합니다.
+variants:
+  - id: banner
+    name: Inverse banner
+    nameKo: 반전 배너
+    descKo: 화면 폭 전체를 반전된 색으로 채우고 제목과 버튼을 가운데 둡니다.
+    spec: |
+      A full-width band on the inverse surface color (inverted from the page). Centered content: a second-level
+      headline, one muted sentence no wider than 36em, and a row with a primary and a secondary button. On this band
+      the primary button inverts to stay visible (its background is the band's text color), and the secondary button
+      is transparent with a border in the band's text color.
+    html: |
+      <section class="sec sec--inverse cta-banner">
+        <div class="wrap stack stack--center">
+          <h2 class="t-h2">이번 학기 모임, 모아로 시작하세요</h2>
+          <p class="t-lead muted">모임을 만드는 데 3분이면 충분합니다. 30명까지는 계속 무료예요.</p>
+          <div class="row row--center">
+            <a class="btn btn--primary" href="#">무료로 시작하기</a>
+            <a class="btn btn--secondary" href="#">도입 상담 받기</a>
+          </div>
+        </div>
+      </section>
+  - id: card
+    name: Accent card
+    nameKo: 강조 카드
+    descKo: 주요 색으로 채운 큰 카드 안에 제목과 버튼을 넣습니다. 배너보다 부드럽게 눈에 띕니다.
+    spec: |
+      A large card inside the page container, filled with the primary color and using the on-primary color for text,
+      with the large corner radius and generous padding. Inside, two columns: a second-level headline and one sentence
+      on the left, and two buttons on the right. On this card the primary button inverts (on-primary background,
+      primary text) and the secondary button is transparent with a border in the text color. Below 900px the buttons
+      move under the text.
+    html: |
+      <section class="sec cta-card-sec">
+        <div class="wrap">
+          <div class="cta-card on-primary">
+            <div class="stack stack--sm">
+              <h2 class="t-h2">이번 학기 모임, 모아로 시작하세요</h2>
+              <p class="muted">모임을 만드는 데 3분이면 충분합니다.</p>
+            </div>
+            <div class="row">
+              <a class="btn btn--primary" href="#">무료로 시작하기</a>
+              <a class="btn btn--secondary" href="#">상담 받기</a>
+            </div>
+          </div>
+        </div>
+      </section>
+  - id: newsletter
+    name: Email signup
+    nameKo: 이메일 구독
+    descKo: 이메일 주소를 받아 소식을 보냅니다. 출시 전 알림이나 뉴스레터에 씁니다.
+    spec: |
+      A band on the alternate surface color with two columns. Left: a second-level headline and one muted sentence.
+      Right: an inline form with an email input and a primary button side by side at the same height, and a small
+      muted note under them. Below 900px the columns stack; below 560px the input and button stack too.
+    html: |
+      <section class="sec sec--alt cta-newsletter">
+        <div class="wrap split">
+          <div class="stack stack--sm">
+            <h2 class="t-h2">새 기능 소식을 먼저 받아 보세요</h2>
+            <p class="muted">한 달에 한 번, 운영에 도움이 되는 팁과 함께 보내 드립니다.</p>
+          </div>
+          <div class="stack stack--sm stack--fill">
+            <form class="inline-form">
+              <input class="input" type="email" placeholder="name@example.com" aria-label="이메일 주소" />
+              <button class="btn btn--primary" type="submit">구독하기</button>
+            </form>
+            <p class="t-small muted">언제든 구독을 취소할 수 있습니다.</p>
+          </div>
+        </div>
+      </section>

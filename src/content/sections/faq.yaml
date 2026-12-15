@@ -1,0 +1,79 @@
+order: 9
+name: FAQ
+nameKo: 자주 묻는 질문
+descKo: 방문자가 자주 궁금해하는 것을 미리 답합니다.
+variants:
+  - id: accordion
+    name: Centered accordion
+    nameKo: 가운데 아코디언
+    descKo: 질문을 누르면 답이 펼쳐지는 목록을 가운데 둡니다.
+    spec: |
+      A centered heading block followed by a centered accordion no wider than about 48em. Five questions, each a row
+      separated by rules: the question in bold on the left and a plus sign on the right that becomes a minus sign when
+      open. The answer appears below the question in muted text. The first item is open by default. Use native
+      `details` and `summary` elements so it works without JavaScript.
+    html: |
+      <section class="sec faq-accordion">
+        <div class="wrap">
+          <div class="sec-head sec-head--center">
+            <span class="eyebrow">자주 묻는 질문</span>
+            <h2 class="t-h2">궁금한 점을 모았습니다</h2>
+          </div>
+          <div class="faq faq--center">
+            <details open><summary><strong>정말 무료로 쓸 수 있나요?</strong></summary><p class="muted">네. 회원 30명까지는 기간 제한 없이 무료입니다. 카드 등록도 필요 없어요.</p></details>
+            <details><summary><strong>회원들도 앱을 설치해야 하나요?</strong></summary><p class="muted">아니요. 초대 링크를 누르면 웹에서 바로 참여할 수 있습니다.</p></details>
+            <details><summary><strong>기존 출석부를 옮길 수 있나요?</strong></summary><p class="muted">엑셀 파일을 올리면 회원 명부와 출석 기록을 그대로 가져옵니다.</p></details>
+            <details><summary><strong>학기 중간에 요금제를 바꿀 수 있나요?</strong></summary><p class="muted">언제든 바꿀 수 있고, 남은 기간만큼 차액을 계산해 드립니다.</p></details>
+            <details><summary><strong>모임이 끝나면 자료는 어떻게 되나요?</strong></summary><p class="muted">모임을 닫아도 1년 동안 보관하며, 언제든 내려받을 수 있습니다.</p></details>
+          </div>
+        </div>
+      </section>
+  - id: two-column
+    name: Heading left, accordion right
+    nameKo: 좌우 분할
+    descKo: 왼쪽에 제목과 문의 링크, 오른쪽에 질문 목록을 둡니다.
+    spec: |
+      A two-column section aligned to the top, with the right column wider. Left: an eyebrow label, a second-level
+      headline, a muted sentence, and a secondary button that leads to the contact form. Right: an accordion of four
+      questions built with native `details` and `summary`, rows separated by rules, plus and minus indicators on the
+      right. Below 900px the columns stack.
+    html: |
+      <section class="sec faq-two-column">
+        <div class="wrap split split--top split--wide-right">
+          <div class="stack">
+            <span class="eyebrow">자주 묻는 질문</span>
+            <h2 class="t-h2">궁금한 점이 있나요?</h2>
+            <p class="muted">찾는 답이 없다면 편하게 물어보세요. 하루 안에 답해 드립니다.</p>
+            <a class="btn btn--secondary" href="#">문의하기</a>
+          </div>
+          <div class="faq">
+            <details open><summary><strong>정말 무료로 쓸 수 있나요?</strong></summary><p class="muted">네. 회원 30명까지는 기간 제한 없이 무료입니다.</p></details>
+            <details><summary><strong>회원들도 앱을 설치해야 하나요?</strong></summary><p class="muted">아니요. 초대 링크를 누르면 웹에서 바로 참여할 수 있습니다.</p></details>
+            <details><summary><strong>기존 출석부를 옮길 수 있나요?</strong></summary><p class="muted">엑셀 파일을 올리면 회원 명부와 출석 기록을 그대로 가져옵니다.</p></details>
+            <details><summary><strong>모임이 끝나면 자료는 어떻게 되나요?</strong></summary><p class="muted">모임을 닫아도 1년 동안 보관하며, 언제든 내려받을 수 있습니다.</p></details>
+          </div>
+        </div>
+      </section>
+  - id: grid
+    name: Open Q&A cards
+    nameKo: 펼쳐진 카드
+    descKo: 질문과 답을 모두 펼친 카드로 보여 줍니다. 질문이 적고 한눈에 읽히길 원할 때 씁니다.
+    spec: |
+      A band on the alternate surface color. A left-aligned heading block followed by a two-column grid of four cards.
+      Each card shows a question as a third-level heading and its answer in muted text directly below, always visible
+      with no accordion behavior. One column below 560px.
+    html: |
+      <section class="sec sec--alt faq-grid">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="eyebrow">자주 묻는 질문</span>
+            <h2 class="t-h2">시작하기 전에 알아 두세요</h2>
+          </div>
+          <div class="grid g2">
+            <article class="card feature"><h3 class="t-h3">정말 무료로 쓸 수 있나요?</h3><p class="muted">네. 회원 30명까지는 기간 제한 없이 무료이고 카드 등록도 필요 없습니다.</p></article>
+            <article class="card feature"><h3 class="t-h3">회원들도 앱을 설치해야 하나요?</h3><p class="muted">아니요. 초대 링크를 누르면 웹에서 바로 참여할 수 있습니다.</p></article>
+            <article class="card feature"><h3 class="t-h3">기존 출석부를 옮길 수 있나요?</h3><p class="muted">엑셀 파일을 올리면 회원 명부와 출석 기록을 그대로 가져옵니다.</p></article>
+            <article class="card feature"><h3 class="t-h3">요금제를 중간에 바꿀 수 있나요?</h3><p class="muted">언제든 바꿀 수 있고, 남은 기간만큼 차액을 계산해 드립니다.</p></article>
+          </div>
+        </div>
+      </section>

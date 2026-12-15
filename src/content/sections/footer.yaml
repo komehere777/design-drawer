@@ -1,0 +1,71 @@
+order: 12
+name: Footer
+nameKo: 푸터
+descKo: 페이지 맨 아래에서 링크와 저작권 표시를 정리합니다.
+variants:
+  - id: columns
+    name: Link columns
+    nameKo: 링크 여러 열
+    descKo: 로고와 소개 문구 옆에 링크를 세 묶음으로 나눠 놓습니다. 페이지가 많은 사이트에 맞습니다.
+    spec: |
+      A footer with a top border on the normal page background. A four-column grid: the first, wider column holds the
+      logo and a one-sentence description; the other three are link groups, each with a small label heading and
+      three or four links. Below the grid, a bottom bar with a top border has the copyright on the left and two
+      small legal links on the right. The grid drops to two columns below 900px and one column below 560px.
+    html: |
+      <footer class="footer footer-columns">
+        <div class="wrap">
+          <div class="footer-grid">
+            <div class="footer-col">
+              <a class="logo" href="#"><span class="logo-mark"></span>모아</a>
+              <p class="t-small muted measure">동아리와 스터디 운영에 필요한 일을 한곳에 모았습니다.</p>
+            </div>
+            <div class="footer-col"><span class="t-label muted">제품</span><a href="#">기능</a><a href="#">요금</a><a href="#">업데이트</a></div>
+            <div class="footer-col"><span class="t-label muted">회사</span><a href="#">소개</a><a href="#">채용</a><a href="#">블로그</a></div>
+            <div class="footer-col"><span class="t-label muted">지원</span><a href="#">도움말</a><a href="#">문의하기</a><a href="#">서비스 상태</a></div>
+          </div>
+          <div class="footer-bottom t-small muted">
+            <span>© 2026 모아. All rights reserved.</span>
+            <span class="row"><a href="#">이용약관</a><a href="#">개인정보처리방침</a></span>
+          </div>
+        </div>
+      </footer>
+  - id: minimal
+    name: Single row
+    nameKo: 한 줄
+    descKo: 로고, 링크 몇 개, 저작권 표시를 한 줄에 담습니다. 한 페이지짜리 사이트에 충분합니다.
+    spec: |
+      A compact one-row footer with a top border: the logo on the left, four inline text links in the middle, and the
+      copyright in small muted text on the right. The three groups are spaced apart on one line and wrap onto
+      separate lines below 720px.
+    html: |
+      <footer class="footer footer-minimal">
+        <div class="wrap row row--between">
+          <a class="logo" href="#"><span class="logo-mark"></span>모아</a>
+          <nav class="row" aria-label="푸터 메뉴"><a href="#">기능</a><a href="#">요금</a><a href="#">도움말</a><a href="#">문의하기</a></nav>
+          <span class="t-small muted">© 2026 모아</span>
+        </div>
+      </footer>
+  - id: big
+    name: Oversized wordmark
+    nameKo: 큰 워드마크
+    descKo: 반전된 배경 위에 사이트 이름을 아주 크게 씁니다. 마지막 인상을 강하게 남깁니다.
+    spec: |
+      A footer on the inverse surface color (inverted from the page). It opens with the site name set as an oversized
+      wordmark, about twice the display headline size. Below it, a row with inline text links on the left and one
+      contact email on the right. A bottom bar separated by a thin line shows the copyright and two legal links in
+      small muted text.
+    html: |
+      <footer class="footer footer-big sec--inverse">
+        <div class="wrap">
+          <p class="footer-word">모아</p>
+          <div class="row row--between mb-lg">
+            <nav class="row" aria-label="푸터 메뉴"><a href="#">기능</a><a href="#">요금</a><a href="#">후기</a><a href="#">도움말</a></nav>
+            <a href="#">hello@moa.example</a>
+          </div>
+          <div class="footer-bottom t-small muted">
+            <span>© 2026 모아. All rights reserved.</span>
+            <span class="row"><a href="#">이용약관</a><a href="#">개인정보처리방침</a></span>
+          </div>
+        </div>
+      </footer>

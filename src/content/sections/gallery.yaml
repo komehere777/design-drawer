@@ -1,0 +1,82 @@
+order: 6
+name: Gallery
+nameKo: 갤러리·포트폴리오
+descKo: 작업물이나 사진을 모아 보여 줍니다. 포트폴리오 사이트의 중심이 되는 영역입니다.
+variants:
+  - id: grid
+    name: Uniform grid
+    nameKo: 균등 격자
+    descKo: 같은 크기의 작업물 카드를 줄 맞춰 놓습니다. 가장 정돈된 인상을 줍니다.
+    spec: |
+      A left-aligned heading block with a row of four filter badges under it, followed by a three-column grid of six
+      project tiles. Each tile is a 4:3 media placeholder with a caption below: the project title in bold and a
+      category in small muted text. The grid becomes two columns below 900px and one column below 560px.
+    html: |
+      <section class="sec gallery-grid">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="eyebrow">작업물</span>
+            <h2 class="t-h2">모아로 만든 모임 페이지</h2>
+            <div class="row"><span class="badge">전체</span><span class="badge">동아리</span><span class="badge">스터디</span><span class="badge">행사</span></div>
+          </div>
+          <div class="grid g3">
+            <figure class="work"><div class="media"></div><figcaption><strong>한빛코딩 신입 모집</strong><span class="t-small muted">동아리</span></figcaption></figure>
+            <figure class="work"><div class="media"></div><figcaption><strong>새벽독서회 봄 시즌</strong><span class="t-small muted">스터디</span></figcaption></figure>
+            <figure class="work"><div class="media"></div><figcaption><strong>산들산악회 정기 산행</strong><span class="t-small muted">동아리</span></figcaption></figure>
+            <figure class="work"><div class="media"></div><figcaption><strong>연합 해커톤 2026</strong><span class="t-small muted">행사</span></figcaption></figure>
+            <figure class="work"><div class="media"></div><figcaption><strong>알고리즘 스터디 7기</strong><span class="t-small muted">스터디</span></figcaption></figure>
+            <figure class="work"><div class="media"></div><figcaption><strong>사진 동아리 전시회</strong><span class="t-small muted">행사</span></figcaption></figure>
+          </div>
+        </div>
+      </section>
+  - id: masonry
+    name: Masonry
+    nameKo: 메이슨리
+    descKo: 높이가 다른 이미지를 벽돌처럼 쌓습니다. 사진이나 그림 위주일 때 자연스럽습니다.
+    spec: |
+      A centered heading block followed by a three-column masonry layout of six tiles with mixed aspect ratios (tall
+      3:4, square, and wide 16:9) so the columns have uneven bottoms. Each tile is a media placeholder with a one-line
+      bold caption under it. Use CSS multi-column layout so tiles never split across columns. Two columns below 900px,
+      one below 560px.
+    html: |
+      <section class="sec gallery-masonry">
+        <div class="wrap">
+          <div class="sec-head sec-head--center">
+            <span class="eyebrow">사진</span>
+            <h2 class="t-h2">모임의 순간들</h2>
+          </div>
+          <div class="masonry">
+            <figure class="work"><div class="media media--tall"></div><figcaption><strong>봄 MT</strong></figcaption></figure>
+            <figure class="work"><div class="media media--wide"></div><figcaption><strong>정기 세미나</strong></figcaption></figure>
+            <figure class="work"><div class="media media--sq"></div><figcaption><strong>신입 환영회</strong></figcaption></figure>
+            <figure class="work"><div class="media media--wide"></div><figcaption><strong>해커톤 발표</strong></figcaption></figure>
+            <figure class="work"><div class="media media--tall"></div><figcaption><strong>전시회 준비</strong></figcaption></figure>
+            <figure class="work"><div class="media media--sq"></div><figcaption><strong>종강 파티</strong></figcaption></figure>
+          </div>
+        </div>
+      </section>
+  - id: featured
+    name: Featured project with list
+    nameKo: 대표작 + 목록
+    descKo: 대표작 하나를 크게 보여 주고 나머지는 목록으로 정리합니다.
+    spec: |
+      A two-column section aligned to the top, with the left column wider. Left: one large 16:9 media placeholder
+      with a caption (bold title and a muted one-line description). Right: an eyebrow label, a third-level heading,
+      and a list of four projects, each row separated by a rule, with the project title and category on the left and
+      an arrow on the right. Below 900px the columns stack with the featured project first.
+    html: |
+      <section class="sec gallery-featured">
+        <div class="wrap split split--top split--wide-left">
+          <figure class="work"><div class="media media--wide"></div><figcaption><strong>연합 해커톤 2026</strong><span class="t-small muted">12개 대학, 240명이 모인 2박 3일의 기록</span></figcaption></figure>
+          <div class="stack stack--fill">
+            <span class="eyebrow">다른 작업</span>
+            <h3 class="t-h3">최근에 만든 모임 페이지</h3>
+            <ul class="work-list">
+              <li><div class="stat"><strong>한빛코딩 신입 모집</strong><span class="t-small muted">동아리</span></div><span aria-hidden="true">→</span></li>
+              <li><div class="stat"><strong>새벽독서회 봄 시즌</strong><span class="t-small muted">스터디</span></div><span aria-hidden="true">→</span></li>
+              <li><div class="stat"><strong>산들산악회 정기 산행</strong><span class="t-small muted">동아리</span></div><span aria-hidden="true">→</span></li>
+              <li><div class="stat"><strong>사진 동아리 전시회</strong><span class="t-small muted">행사</span></div><span aria-hidden="true">→</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>

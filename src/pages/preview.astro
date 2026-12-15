@@ -1,0 +1,71 @@
+---
+// 미리보기 전용 페이지. 사이트 본체의 스타일과 섞이지 않도록 레이아웃 없이 따로 둔다.
+// ?t=테마&s=섹션,섹션 으로 처음 내용을 정하고, 부모 창이 postMessage로 내용을 바꿀 수 있다.
+import '../styles/sections.css';
+import { url } from '../lib/url';
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>미리보기</title>
+    <style is:inline>
+      html:not([data-ready]) body { visibility: hidden; }
+    </style>
+  </head>
+  <body data-data-url={url('/data.json')}>
+    <script>
+      import { decodeSelection, sectionsHtml } from '../lib/selection';
+      import type { Selection } from '../lib/selection';
+      import type { SiteData } from '../lib/types';
+
+      const root = document.documentElement;
+      const data: SiteData = await (await fetch(document.body.dataset.dataUrl!)).json();
+      let applied: string[] = [];
+      const showKit = new URLSearchParams(location.search).has('kit');
+
+      function render(sel: Selection) {
+        const theme = data.themes.find((t) => t.id === sel.theme) ?? data.themes[0];
+        for (const name of applied) root.style.removeProperty(name);
+        applied = Object.keys(theme.vars);
+        for (const [name, value] of Object.entries(theme.vars)) root.style.setProperty(name, value);
+        root.style.colorScheme = theme.mode;
+
+        for (const href of theme.fontLinks) {
+          if (document.head.querySelector(`link[href="${href}"]`)) continue;
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = href;
+          document.head.append(link);
+        }
+
+        document.body.innerHTML = showKit ? data.kitHtml : sectionsHtml(data, sel.sections);
+        root.dataset.ready = '';
+        reportHeight();
+      }
+
+      function reportHeight() {
+        parent.postMessage({ type: 'dd:height', height: document.body.scrollHeight }, location.origin);
+      }
+
+      // 샘플 링크와 폼은 동작하지 않게 막는다.
+      document.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('a, button[type="submit"]')) e.preventDefault();
+      });
+      document.addEventListener('submit', (e) => e.preventDefault());
+
+      window.addEventListener('message', (e) => {
+        if (e.origin !== location.origin || e.data?.type !== 'dd:render') return;
+        render({ theme: e.data.theme, sections: e.data.sections });
+      });
+
+      new ResizeObserver(reportHeight).observe(document.body);
+      document.fonts?.ready.then(reportHeight);
+
+      render(decodeSelection(location.search, data));
+      parent.postMessage({ type: 'dd:ready' }, location.origin);
+    </script>
+  </body>
+</html>

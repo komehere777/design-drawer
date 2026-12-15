@@ -1,0 +1,17 @@
+---
+// 테마 + 섹션 조합을 축소해서 보여 주는 iframe 틀.
+// crop: 카드 썸네일(위쪽만), fit: 내용 높이만큼 늘어남, scroll: 틀 안에서 스크롤.
+import { url } from '../lib/url';
+
+interface Props {
+  query: string; // "t=테마&s=섹션,섹션" 또는 "t=테마&kit=1"
+  title: string;
+  mode?: 'crop' | 'fit' | 'scroll';
+  width?: number;
+  eager?: boolean;
+}
+const { query, title, mode = 'fit', width = 1280, eager = false } = Astro.props;
+---
+<div class="pf" data-pf data-mode={mode} data-width={width}>
+  <iframe src={`${url('/preview/')}?${query}`} title={title} loading={eager ? 'eager' : 'lazy'} tabindex={mode === 'crop' ? -1 : undefined}></iframe>
+</div>

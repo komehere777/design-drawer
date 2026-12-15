@@ -1,0 +1,39 @@
+// "테마 1개 + 섹션 목록" 선택 상태를 URL에 싣고 푸는 함수. 브라우저와 빌드 양쪽에서 쓴다.
+import type { PromptSection } from './prompt';
+import type { SiteData, VariantData, SectionTypeData } from './types';
+
+export interface Selection {
+  theme: string;
+  sections: string[]; // "hero.split" 형식, 위에서 아래 순서
+}
+
+export function encodeSelection(sel: Selection): string {
+  return `t=${encodeURIComponent(sel.theme)}&s=${sel.sections.map(encodeURIComponent).join(',')}`;
+}
+
+/** 모르는 테마나 섹션은 버리고, 비어 있으면 기본값으로 채운다. */
+export function decodeSelection(query: string, data: SiteData): Selection {
+  const p = new URLSearchParams(query.replace(/^[#?]/, ''));
+  const theme = data.themes.some((t) => t.id === p.get('t')) ? (p.get('t') as string) : data.defaults.theme;
+  const raw = p.get('s');
+  const sections = raw === null ? data.defaults.sections : raw.split(',').filter((k) => findVariant(data, k));
+  return { theme, sections };
+}
+
+export function findVariant(data: SiteData, key: string): { type: SectionTypeData; variant: VariantData } | undefined {
+  const [typeId, variantId] = key.split('.');
+  const type = data.sectionTypes.find((t) => t.id === typeId);
+  const variant = type?.variants.find((v) => v.id === variantId);
+  return type && variant ? { type, variant } : undefined;
+}
+
+export function toPromptSections(data: SiteData, keys: string[]): PromptSection[] {
+  return keys.flatMap((k) => {
+    const f = findVariant(data, k);
+    return f ? [{ typeName: f.type.name, variantName: f.variant.name, spec: f.variant.spec }] : [];
+  });
+}
+
+export function sectionsHtml(data: SiteData, keys: string[]): string {
+  return keys.map((k) => findVariant(data, k)?.variant.html ?? '').join('\n');
+}
