@@ -1,6 +1,8 @@
 // 사이트 이름과 기본값. 이름을 바꾸려면 여기만 고치면 된다.
 export const SITE = {
   name: '디자인 서랍',
+  // 만든 곳. 꼬리말에 쓴다.
+  org: 'Wisdom Build',
   tagline: '마음에 드는 디자인을 골라 AI에게 그대로 전달하세요',
   description:
     '웹사이트 테마와 섹션 디자인을 골라 DESIGN.md와 프롬프트로 복사하는 학생용 디자인 갤러리입니다.',

@@ -34,7 +34,7 @@ const menu = [
   <body data-base={url('/')}>
     <header class="top">
       <div class="shell shell--wide top-row">
-        <a class="brand" href={url('/')}><img src={url('/logo.svg')} alt="" /><span>{SITE.name}</span></a>
+        <a class="brand" href={url('/')}><img src={url('/wb-logo.svg')} alt="Wisdom Build 로고" /><span>{SITE.name}</span></a>
         <nav class="menu" aria-label="주요 메뉴">
           {menu.map((m) => <a href={m.href} aria-current={current === m.id ? 'page' : undefined}>{m.label}</a>)}
           <a class="menu-cta" href={url('/builder/')} aria-current={current === 'builder' ? 'page' : undefined}>빌더</a>
@@ -67,7 +67,7 @@ const menu = [
     {!bare && (
       <footer class="foot">
         <div class="shell foot-row">
-          <span>{SITE.name} · 테마와 섹션은 모두 직접 만든 예시이며 자유롭게 써도 됩니다.</span>
+          <span>{SITE.name} · {SITE.org} · 테마와 섹션은 모두 직접 만든 예시이며 자유롭게 써도 됩니다.</span>
           <span>DESIGN.md 형식: <a href="https://github.com/google-labs-code/design.md" rel="noopener">google-labs-code/design.md</a></span>
         </div>
       </footer>
