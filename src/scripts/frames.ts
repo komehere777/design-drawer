@@ -17,8 +17,9 @@ export function setupFrame(el: HTMLElement): FrameHandle {
 
   const layout = () => {
     if (!el.clientWidth) return; // 숨겨진 탭 안에 있을 때
-    const width = Number(el.dataset.width) || 1280;
-    const scale = Math.min(1, el.clientWidth / width);
+    // 틀이 기준 폭보다 좁으면 축소해서 보여 주고, 더 넓으면(와이드 모니터) 틀 폭만큼 넓혀서 꽉 채운다.
+    const width = Math.max(Number(el.dataset.width) || 1280, el.clientWidth);
+    const scale = el.clientWidth / width;
     frame.style.width = `${width}px`;
     frame.style.transform = `scale(${scale})`;
     if (el.dataset.mode === 'fit') {
