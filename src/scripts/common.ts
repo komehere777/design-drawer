@@ -2,6 +2,7 @@
 import { setupAllFrames } from './frames';
 import { copyText, flash } from './clipboard';
 import './share';
+import { SAMPLE_STORE } from '../site.config';
 
 export { copyText, flash };
 
@@ -39,5 +40,23 @@ document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((tabs) => {
   tabs.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-tab]');
     if (b) show(b.dataset.tab!);
+  });
+});
+
+// 예시 내용 고르기: 값은 브라우저에 저장하고, 미리보기 iframe은 저장소 변경 알림을 받아 다시 그린다.
+document.querySelectorAll<HTMLSelectElement>('[data-sample-picker]').forEach((select) => {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(SAMPLE_STORE);
+  } catch {
+    // 저장소를 못 쓰면 기본 주제만 쓴다.
+  }
+  if (saved && [...select.options].some((o) => o.value === saved)) select.value = saved;
+  select.addEventListener('change', () => {
+    try {
+      localStorage.setItem(SAMPLE_STORE, select.value);
+    } catch {
+      // 저장하지 못해도 화면은 그대로 둔다.
+    }
   });
 });

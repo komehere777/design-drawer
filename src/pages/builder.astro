@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { url } from '../lib/url';
+import SamplePicker from '../components/SamplePicker.astro';
 import { STACKS } from '../lib/prompt';
 ---
 <Layout title="빌더" current="builder" bare>
@@ -22,6 +23,7 @@ import { STACKS } from '../lib/prompt';
         <label class="field">어떤 사이트인가요?
           <textarea class="textarea" data-brief placeholder="예: 우리 학교 코딩 동아리 신입 부원 모집 페이지. 활동 소개와 지원 방법을 알려 준다."></textarea>
         </label>
+        <p class="small sub">여기 쓴 설명으로 AI가 실제 문구를 씁니다. 미리보기의 예시 내용은 프롬프트에 들어가지 않습니다.</p>
         <div class="field">만들 방식
           <div class="radios">
             {Object.entries(STACKS).map(([id, s]) => (
@@ -44,6 +46,7 @@ import { STACKS } from '../lib/prompt';
             <button type="button" data-w="1280" aria-selected="true">데스크톱</button>
             <button type="button" data-w="390" aria-selected="false">모바일</button>
           </div>
+          <SamplePicker />
         </div>
         <div class="actions">
           <button class="b b--sm" type="button" data-act="link">링크 복사</button>

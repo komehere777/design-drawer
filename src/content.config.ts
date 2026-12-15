@@ -1,6 +1,6 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { sectionTypeSchema, themeSchema } from './lib/schema';
+import { sampleSchema, sectionTypeSchema, themeSchema } from './lib/schema';
 
 // 테마: 파일 하나가 DESIGN.md 하나. 프런트매터가 토큰, 본문이 영어 설명.
 const themes = defineCollection({
@@ -14,4 +14,10 @@ const sections = defineCollection({
   schema: sectionTypeSchema,
 });
 
-export const collections = { themes, sections };
+// 예시 문구 주제: 파일 하나가 주제 하나(카페, 포트폴리오 …).
+const samples = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/samples' }),
+  schema: sampleSchema,
+});
+
+export const collections = { themes, sections, samples };

@@ -31,9 +31,19 @@ export interface SectionTypeData {
   variants: VariantData[];
 }
 
+export interface SampleData {
+  id: string;
+  nameKo: string;
+  descKo: string;
+  visual: 'app' | 'media'; // 히어로 그림: 앱 화면 모형 또는 사진 자리 표시
+  briefKo: string; // 빌더의 "어떤 사이트인가요?" 칸에 보여 줄 예시
+  strings: Record<string, string>; // 원래 문구 → 이 주제의 문구. 기본 주제는 비어 있다
+}
+
 export interface SiteData {
   themes: ThemeData[];
   sectionTypes: SectionTypeData[];
+  samples: SampleData[];
   kitHtml: string; // 테마 상세의 컴포넌트 시트
-  defaults: { theme: string; sections: string[] };
+  defaults: { theme: string; sections: string[]; sample: string };
 }

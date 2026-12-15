@@ -140,6 +140,10 @@ textarea.input { height: auto; min-height: 120px; padding-block: 12px; resize: v
 .mock-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .mock-cards span { height: 76px; border-radius: var(--radius-md); background: var(--style-media-background); border: var(--style-border-width) var(--style-border-style) var(--color-outline); }
 .mock-cards span:first-child { background: var(--color-primary); }
+/* 서비스·앱이 아닌 주제(가게, 포트폴리오 …)에서는 앱 화면 모형 대신 사진 자리 표시를 보여 준다. */
+[data-visual="media"] .mock { aspect-ratio: 4 / 3; background: var(--style-media-background); -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-visual="media"] .mock > * { display: none; }
+[data-visual="media"] .hero-mock { aspect-ratio: 16 / 9; }
 
 /* ── 내비게이션 ───────────────────────────────── */
 .nav { position: relative; z-index: 2; }
@@ -179,6 +183,9 @@ textarea.input { height: auto; min-height: 120px; padding-block: 12px; resize: v
 .logos li { font-family: var(--type-headline-md-family); font-size: 1.35rem; font-weight: 700; color: var(--color-on-surface-muted); }
 .logos li:nth-child(2n) { font-weight: 400; letter-spacing: .12em; text-transform: uppercase; font-size: 1.1rem; }
 .stat { display: grid; gap: 4px; }
+/* 숫자 카드: 숫자가 조금 길어져도 꺾이거나 카드 밖으로 나가지 않게, 카드 폭에 맞춰 크기를 누른다. */
+.card.stat { container-type: inline-size; }
+.card.stat > strong { white-space: nowrap; font-size: min(calc(var(--type-headline-lg-size) * var(--fs-lg)), 30cqi); }
 .stats .stat { padding-left: var(--space-md); border-left: max(1px, var(--style-border-width)) var(--style-border-style) var(--color-outline); }
 
 /* ── 기능 소개 ────────────────────────────────── */

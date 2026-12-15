@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PreviewFrame from '../components/PreviewFrame.astro';
+import SamplePicker from '../components/SamplePicker.astro';
 import { loadSiteData } from '../lib/data';
 import { buildSectionPrompt } from '../lib/prompt';
 import { url } from '../lib/url';
@@ -20,7 +21,7 @@ function withVariant(typeId: string, variantId: string): string {
   <div class="shell page" style="padding-bottom:0">
     <header class="page-head" style="margin-bottom:20px">
       <h1 class="h1">섹션</h1>
-      <p class="lead">페이지를 이루는 구역별 디자인입니다. 위에서 테마를 바꾸면 모든 미리보기가 그 테마로 바뀝니다.</p>
+      <p class="lead">페이지를 이루는 구역별 디자인입니다. 위에서 테마와 예시 내용을 바꾸면 모든 미리보기가 함께 바뀝니다.</p>
     </header>
   </div>
   <div class="sticky-bar">
@@ -30,6 +31,7 @@ function withVariant(typeId: string, variantId: string): string {
           {data.themes.map((t) => <option value={t.id} selected={t.id === theme}>{t.nameKo}</option>)}
         </select>
       </label>
+      <SamplePicker />
       <nav class="jump" aria-label="섹션 종류">{data.sectionTypes.map((t) => <a href={`#${t.id}`}>{t.nameKo}</a>)}</nav>
     </div>
   </div>

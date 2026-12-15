@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import Layout from '../../../layouts/Layout.astro';
 import PreviewFrame from '../../../components/PreviewFrame.astro';
+import SamplePicker from '../../../components/SamplePicker.astro';
 import { loadSiteData } from '../../../lib/data';
 import { buildThemePrompt } from '../../../lib/prompt';
 import { encodeSelection } from '../../../lib/selection';
@@ -54,6 +55,7 @@ const next = data.themes[(index + 1) % data.themes.length];
         <button type="button" data-w="1280" aria-selected="true">데스크톱</button>
         <button type="button" data-w="390" aria-selected="false">모바일</button>
       </div>
+      <SamplePicker />
     </div>
 
     <div id="tab-page" class="stage"><PreviewFrame eager title={`${theme.nameKo} 페이지 미리보기`} query={selection} /></div>

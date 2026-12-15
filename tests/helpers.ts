@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { sectionTypeSchema, themeSchema, type SectionType, type Theme } from '../src/lib/schema';
+import { sampleSchema, sectionTypeSchema, themeSchema, type Sample, type SectionType, type Theme } from '../src/lib/schema';
 
 const ROOT = join(import.meta.dirname, '..', 'src', 'content');
 
@@ -23,6 +23,13 @@ export function loadSections(): Array<{ id: string; type: SectionType }> {
   return readdirSync(dir)
     .filter((f) => f.endsWith('.yaml'))
     .map((f) => ({ id: f.replace(/\.yaml$/, ''), type: sectionTypeSchema.parse(parse(readFileSync(join(dir, f), 'utf8'))) }));
+}
+
+export function loadSamples(): Array<{ id: string; sample: Sample }> {
+  const dir = join(ROOT, 'samples');
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.yaml'))
+    .map((f) => ({ id: f.replace(/\.yaml$/, ''), sample: sampleSchema.parse(parse(readFileSync(join(dir, f), 'utf8'))) }));
 }
 
 type Rgba = [number, number, number, number];

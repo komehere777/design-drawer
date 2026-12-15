@@ -10,7 +10,7 @@ const sectionTypes = loadSections()
   .map(({ id, type }) => ({ id, name: type.name, nameKo: type.nameKo, descKo: type.descKo, variants: type.variants }));
 
 const theme = (id: string) => ({ id, name: id, description: '', nameKo: id, summaryKo: '', bestFor: '', tags: [], mode: 'light' as const, fontLinks: [], vars: {}, palette: [], designMd: `---\nname: ${id}\n---\n\n## Overview\n` });
-const data: SiteData = { themes: [theme('a'), theme('b')], sectionTypes, kitHtml: '', defaults: { theme: 'a', sections: DEFAULT_SECTIONS } };
+const data: SiteData = { themes: [theme('a'), theme('b')], sectionTypes, samples: [], kitHtml: '', defaults: { theme: 'a', sections: DEFAULT_SECTIONS, sample: 'moa' } };
 
 describe('섹션 파일', () => {
   it('12종이고 종류마다 변형이 3개씩 있다', () => {

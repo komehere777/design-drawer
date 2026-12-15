@@ -1,5 +1,6 @@
 // "테마 1개 + 섹션 목록" 선택 상태를 URL에 싣고 푸는 함수. 브라우저와 빌드 양쪽에서 쓴다.
 import type { PromptSection } from './prompt';
+import { applySample } from './sample';
 import type { SiteData, VariantData, SectionTypeData } from './types';
 
 export interface Selection {
@@ -34,6 +35,8 @@ export function toPromptSections(data: SiteData, keys: string[]): PromptSection[
   });
 }
 
-export function sectionsHtml(data: SiteData, keys: string[]): string {
-  return keys.map((k) => findVariant(data, k)?.variant.html ?? '').join('\n');
+/** 섹션 HTML을 이어 붙인다. sampleId를 주면 예시 문구를 그 주제로 바꾼다. */
+export function sectionsHtml(data: SiteData, keys: string[], sampleId?: string): string {
+  const strings = data.samples.find((s) => s.id === sampleId)?.strings ?? {};
+  return keys.map((k) => applySample(findVariant(data, k)?.variant.html ?? '', strings, k)).join('\n');
 }

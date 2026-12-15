@@ -20,13 +20,29 @@ import { url } from '../lib/url';
       import { decodeSelection, sectionsHtml } from '../lib/selection';
       import type { Selection } from '../lib/selection';
       import type { SiteData } from '../lib/types';
+      import { SAMPLE_STORE } from '../site.config';
 
       const root = document.documentElement;
       const data: SiteData = await (await fetch(document.body.dataset.dataUrl!)).json();
       let applied: string[] = [];
-      const showKit = new URLSearchParams(location.search).has('kit');
+      const params = new URLSearchParams(location.search);
+      const showKit = params.has('kit');
+      let last: Selection | undefined;
+
+      // 예시 문구 주제: 주소의 c= 가 먼저, 없으면 사이트에서 고른 값(브라우저에 저장), 그것도 없으면 기본.
+      function sampleId(): string {
+        let saved: string | null = null;
+        try {
+          saved = localStorage.getItem(SAMPLE_STORE);
+        } catch {
+          // 저장소를 못 쓰는 환경이면 기본 주제로 둔다.
+        }
+        const want = params.get('c') ?? saved;
+        return data.samples.some((s) => s.id === want) ? (want as string) : data.defaults.sample;
+      }
 
       function render(sel: Selection) {
+        last = sel;
         const theme = data.themes.find((t) => t.id === sel.theme) ?? data.themes[0];
         for (const name of applied) root.style.removeProperty(name);
         applied = Object.keys(theme.vars);
@@ -41,7 +57,9 @@ import { url } from '../lib/url';
           document.head.append(link);
         }
 
-        document.body.innerHTML = showKit ? data.kitHtml : sectionsHtml(data, sel.sections);
+        const sample = sampleId();
+        root.dataset.visual = data.samples.find((s) => s.id === sample)?.visual ?? 'app';
+        document.body.innerHTML = showKit ? data.kitHtml : sectionsHtml(data, sel.sections, sample);
         root.dataset.ready = '';
         reportHeight();
       }
@@ -59,6 +77,11 @@ import { url } from '../lib/url';
       window.addEventListener('message', (e) => {
         if (e.origin !== location.origin || e.data?.type !== 'dd:render') return;
         render({ theme: e.data.theme, sections: e.data.sections });
+      });
+
+      // 부모 화면에서 주제를 바꾸면 같은 구성으로 다시 그린다.
+      window.addEventListener('storage', (e) => {
+        if (e.key === SAMPLE_STORE && last) render(last);
       });
 
       new ResizeObserver(reportHeight).observe(document.body);

@@ -1,0 +1,12 @@
+---
+// 미리보기 예시 문구의 주제를 고르는 목록. 고른 값은 브라우저에 저장되고 모든 미리보기에 적용된다.
+import { loadSiteData } from '../lib/data';
+
+const data = await loadSiteData();
+---
+<label class="samplepick" title="미리보기에 채워 넣는 예시 문구의 주제입니다. 복사되는 프롬프트에는 들어가지 않습니다.">
+  <span>예시 내용</span>
+  <select class="select" data-sample-picker data-default={data.defaults.sample}>
+    {data.samples.map((s) => <option value={s.id} title={s.descKo}>{s.nameKo}</option>)}
+  </select>
+</label>

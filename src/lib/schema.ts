@@ -124,4 +124,17 @@ export const sectionTypeSchema = z.strictObject({
 });
 
 export type SectionType = z.infer<typeof sectionTypeSchema>;
+
+// 미리보기 예시 문구의 주제. strings는 "섹션에 들어 있는 원래 문구 → 이 주제의 문구" 표다.
+export const sampleSchema = z.strictObject({
+  order: z.number(),
+  nameKo: z.string(),
+  descKo: z.string(),
+  briefKo: z.string(),
+  // 히어로 그림: app은 앱 화면 모형, media는 사진 자리 표시. 서비스·앱이 아니면 media가 어울린다.
+  visual: z.enum(['app', 'media']).default('media'),
+  strings: z.record(z.string(), z.string().min(1)),
+});
+
+export type Sample = z.infer<typeof sampleSchema>;
 export { tokenRef };

@@ -23,3 +23,8 @@ export const DEFAULT_THEME = 'clean-minimal';
 
 // 테마 카드 썸네일에는 위쪽 몇 개만 보여 준다.
 export const THUMB_SECTIONS = ['nav.simple', 'hero.split', 'features.grid'];
+
+// 미리보기에 처음 보여 줄 예시 문구 주제. 섹션 HTML에 들어 있는 문구가 이 주제다.
+export const DEFAULT_SAMPLE = 'moa';
+// 고른 주제를 브라우저에 기억해 두는 이름. 미리보기 iframe도 같은 값을 읽는다.
+export const SAMPLE_STORE = 'design-drawer:sample';

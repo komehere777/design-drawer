@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ThemeCard from '../../components/ThemeCard.astro';
+import SamplePicker from '../../components/SamplePicker.astro';
 import { loadSiteData } from '../../lib/data';
 
 const data = await loadSiteData();
@@ -12,9 +13,12 @@ const tags = [...new Set(data.themes.flatMap((t) => t.tags))];
       <h1 class="h1">테마</h1>
       <p class="lead">사이트 전체의 분위기를 정하는 디자인 시스템입니다. 카드를 누르면 전체 미리보기와 DESIGN.md를 볼 수 있습니다.</p>
     </header>
-    <div class="chips" style="margin-bottom:24px" role="group" aria-label="분위기로 거르기">
-      <button class="chip" type="button" data-filter="" aria-pressed="true">전체</button>
-      {tags.map((t) => <button class="chip" type="button" data-filter={t} aria-pressed="false">{t}</button>)}
+    <div class="filter-row">
+      <div class="chips" role="group" aria-label="분위기로 거르기">
+        <button class="chip" type="button" data-filter="" aria-pressed="true">전체</button>
+        {tags.map((t) => <button class="chip" type="button" data-filter={t} aria-pressed="false">{t}</button>)}
+      </div>
+      <SamplePicker />
     </div>
     <div class="cards">{data.themes.map((t) => <ThemeCard theme={t} />)}</div>
     <p class="sub" data-empty hidden style="margin-top:24px">이 분위기에 해당하는 테마가 없습니다.</p>

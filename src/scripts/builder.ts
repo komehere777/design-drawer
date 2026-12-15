@@ -188,7 +188,18 @@ view.addEventListener('click', (e) => {
   for (const b of view.querySelectorAll('button')) b.setAttribute('aria-selected', String(b === btn));
   root.querySelectorAll<HTMLElement>('[data-pane]').forEach((p) => (p.hidden = p.dataset.pane !== btn.dataset.v));
   device.hidden = btn.dataset.v !== 'preview';
+  samplePick.hidden = btn.dataset.v !== 'preview';
 });
+
+// 예시 내용을 바꾸면 "어떤 사이트인가요?" 칸의 예시도 그 주제로 바꾼다. (미리보기는 iframe이 스스로 다시 그린다.)
+const samplePick = $<HTMLElement>('.samplepick');
+const sampleSelect = $<HTMLSelectElement>('[data-sample-picker]');
+const showBriefExample = () => {
+  const sample = data.samples.find((s) => s.id === sampleSelect.value);
+  if (sample) brief.placeholder = sample.briefKo;
+};
+sampleSelect.addEventListener('change', showBriefExample);
+showBriefExample();
 
 device.addEventListener('click', (e) => {
   const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-w]');
