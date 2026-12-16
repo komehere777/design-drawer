@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단톡방 경비원 | 1주차 복습 게임</title>
+<link rel="icon" href="../shared/wb-logo.svg">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  html{font-size:16px}
+  [hidden]{display:none !important}
+  body{word-break:keep-all;overflow-wrap:anywhere}
+  .muted{font-size:1rem}
+  .topbar a.home{font-size:1rem}
+  .eyebrow{font-size:1rem}
+  .screen{display:none;flex-direction:column;gap:14px;flex:1}
+  .screen.on{display:flex}
+  .rules{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+  .rules li{display:flex;gap:10px;align-items:flex-start}
+  .tag{flex:none;display:inline-block;min-width:92px;text-align:center;padding:3px 8px;border-radius:8px;font-weight:700;font-size:1rem;border:2px solid}
+  .tag.send{color:var(--ok);border-color:var(--ok)}
+  .tag.mask{color:var(--orange-d);border-color:var(--orange)}
+  .tag.never{color:var(--bad);border-color:var(--bad)}
+
+  /* 상단 현황 */
+  .hud{gap:10px;flex-wrap:wrap;padding:0}
+  .warn{display:flex;align-items:center;gap:8px}
+  .boxes{display:flex;gap:4px}
+  .boxes i{width:18px;height:18px;border-radius:5px;border:2px solid var(--line);background:var(--card);display:block}
+  .boxes i.on{background:var(--bad);border-color:var(--bad)}
+  .timer{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+  .timer b{display:block;height:100%;width:100%;background:var(--ok);border-radius:6px}
+  .timer b.low{background:var(--bad)}
+
+  /* 문장 카드 */
+  .msg{font-size:1.125rem;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+  .msg .label{display:block;margin-bottom:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);font:inherit;font-size:1.0625rem;cursor:pointer;text-align:left;max-width:100%;word-break:keep-all;overflow-wrap:anywhere}
+  .chip.done{background:#E3F1EA;border-color:var(--ok);color:var(--ok);font-weight:700}
+  .chip.miss{background:#FBE6E4;border-color:var(--bad);color:var(--bad);font-weight:700}
+  .chip.oops{animation:shake .3s;border-color:var(--bad)}
+  .chip:disabled{cursor:default;opacity:1}
+  @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  @media (prefers-reduced-motion:reduce){.chip.oops{animation:none}}
+
+  .choices{display:flex;flex-direction:column;gap:10px}
+  .choice{flex-direction:column;gap:2px;min-height:60px;padding:8px 14px;line-height:1.3}
+  .choice small{font-size:1rem;font-weight:500;opacity:.95}
+  .choice.send{background:var(--ok);border-color:var(--ok);color:#fff}
+  .choice.mask{background:var(--orange);border-color:var(--orange);color:var(--navy)}
+  .choice.never{background:var(--bad);border-color:var(--bad);color:#fff}
+  .hint{min-height:1.6em;font-weight:700;margin:0}
+
+  .fb{border-radius:12px;padding:12px 14px;border:2px solid;display:flex;flex-direction:column;gap:6px}
+  .fb.good{border-color:var(--ok);background:#E3F1EA}
+  .fb.wrong{border-color:var(--bad);background:#FBE6E4}
+  .fb strong{font-size:1.0625rem}
+  .fb p{margin:0}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+  .stats div{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 4px}
+  .stats b{display:block;font-size:1.5rem;line-height:1.2}
+  .stats span{font-size:1rem;color:var(--muted)}
+  .review{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+  .review li{border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
+  .review p{margin:4px 0 0}
+  .review .q{font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
+  .actions{display:flex;flex-direction:column;gap:10px}
+  a.btn{text-decoration:none}
+  .suspend{border:3px solid var(--bad);background:#FBE6E4;border-radius:16px;padding:16px}
+  .suspend h1{color:var(--bad);margin-top:0}
+  .suspend p{margin:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <img src="../shared/wb-logo.svg" alt="Wisdom Build">
+    <span>단톡방 경비원</span>
+    <a class="home" href="../">게임 목록</a>
+  </header>
+
+  <!-- 시작 화면 -->
+  <main class="screen on" id="scr-start">
+    <div>
+      <div class="eyebrow">1주차 복습 · 입력 금지 정보</div>
+      <h1>AI 창은 단톡방이라고 생각하세요.</h1>
+      <p class="muted" style="margin:0">AI에게 보내려는 문장 12장을 검사합니다. 카드마다 15초입니다.</p>
+    </div>
+    <div class="card">
+      <ul class="rules">
+        <li><span class="tag send">그대로</span><span>민감한 정보가 없으면 그대로 보냅니다.</span></li>
+        <li><span class="tag mask">가리고</span><span>고객 이름·연락처·동호수는 탭해서 가린 뒤 보냅니다.</span></li>
+        <li><span class="tag never">절대 금지</span><span>주민번호·여권번호·계좌번호·카드번호·비밀번호가 하나라도 있으면 금지입니다.</span></li>
+      </ul>
+    </div>
+    <p style="margin:0">틀리거나 시간이 지나면 <b class="bad">경고 1회</b>입니다. 실습 사이트 규칙처럼 <b>7번이면 계정 정지</b>로 게임이 끝납니다.</p>
+    <p class="muted" style="margin:0">등장하는 분양 현장과 이름, 번호는 모두 가상입니다.</p>
+    <p class="muted" id="best-line" style="margin:0"></p>
+    <button class="btn accent block" id="btn-start" type="button">경비 시작</button>
+  </main>
+
+  <!-- 플레이 화면 -->
+  <main class="screen" id="scr-play">
+    <div class="hud">
+      <span id="hud-count">1 / 12</span>
+      <span class="warn"><span id="hud-warn">경고 0/7</span><span class="boxes" id="boxes" aria-hidden="true"></span></span>
+    </div>
+    <div class="timer" role="progressbar" aria-label="남은 시간"><b id="bar"></b></div>
+    <div class="card msg">
+      <span class="eyebrow label" id="msg-label">AI에게 보내려는 문장</span>
+      <div id="msg-body"></div>
+    </div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+    <div class="choices" id="choices">
+      <button class="btn choice send" type="button" data-a="send">그대로 보내기<small>민감한 정보 없음</small></button>
+      <button class="btn choice mask" type="button" data-a="mask">가리고 보내기<small>이름·연락처·동호수 있음</small></button>
+      <button class="btn choice never" type="button" data-a="never">절대 금지<small>주민·여권·계좌·카드·비밀번호</small></button>
+    </div>
+    <button class="btn block" id="btn-send" type="button" hidden>보내기</button>
+    <div class="fb" id="fb" hidden aria-live="polite">
+      <strong id="fb-title"></strong>
+      <p id="fb-why"></p>
+    </div>
+    <button class="btn block" id="btn-next" type="button" hidden>다음 카드</button>
+  </main>
+
+  <!-- 결과 화면 -->
+  <main class="screen" id="scr-result">
+    <div class="suspend" id="suspend" hidden>
+      <h1>계정 정지</h1>
+      <p>경고가 7번 쌓여 경비 근무가 중단되었습니다. 수업 실습 사이트도 같습니다. 이름·연락처·주소를 넣으면 전송이 막히고, 반복하면 제한되며, <b>7번이면 정지</b>됩니다.</p>
+    </div>
+    <div id="res-head">
+      <div class="eyebrow">근무 결과</div>
+      <h1 id="res-grade"></h1>
+      <p class="muted" id="res-msg" style="margin:0"></p>
+    </div>
+    <div class="stats">
+      <div><b id="res-correct"></b><span>정답</span></div>
+      <div><b id="res-warn"></b><span>경고</span></div>
+      <div><b id="res-score"></b><span>점수</span></div>
+    </div>
+    <p class="muted" id="res-best" style="margin:0"></p>
+    <div class="lesson"><b>오늘의 한 줄</b><br>AI 창은 단톡방입니다. 금지 5종은 절대, 이름·연락처·동호수는 가리고.</div>
+    <div id="review-wrap">
+      <h2>틀린 카드 다시 보기</h2>
+      <ul class="review" id="review"></ul>
+    </div>
+    <div class="actions">
+      <button class="btn accent block" id="btn-retry" type="button">다시 하기</button>
+      <a class="btn ghost block" href="../">게임 목록</a>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   문제 은행 (강사용: 여기만 고치면 됩니다)
+   - answer: 'send'(그대로 보내기) | 'mask'(가리고 보내기) | 'never'(절대 금지)
+   - send / never 카드는 text 로 문장을 적습니다.
+   - mask 카드는 parts 로 조각을 나눕니다. 가려야 할 조각에만 mask:'대체 표현' 을 적습니다.
+     (조각은 화면에서 띄어쓰기 한 칸으로 이어 붙습니다.)
+   - why: 카드 뒤에 보여 줄 한 줄 설명
+   - 모든 이름과 번호는 명백한 가짜만 씁니다.
+   ============================================================ */
+const CARDS = [
+  /* ---------- 그대로 보내기 ---------- */
+  {text:"성수동 오피스텔 분양 홍보 문구를 써 줘. 300자, 장점 3개. 내가 말하지 않은 가격·혜택은 쓰지 마.",
+   answer:'send', why:"'성수동'처럼 동네 이름만 있으면 누구 집인지 알 수 없습니다. 그대로 보내도 됩니다."},
+  {text:"모델하우스 안내 문자를 써 줘. 문의는 회사 대표번호 1500-0000 으로 안내해 줘.",
+   answer:'send', why:"회사 대표번호는 홍보물에 이미 공개된 정보입니다. 고객 개인 연락처와 다릅니다."},
+  {text:"다음 주 화요일 오전 10시 주간 회의 안내 메일 초안을 써 줘. 정중한 존댓말로 3줄 이내.",
+   answer:'send', why:"날짜와 시간뿐이고, 누구인지 알 수 있는 정보가 없습니다."},
+  {text:"성수역 도보 5분, 전용 26㎡ 신축 오피스텔 120실. 2030 직장인에게 보낼 블로그 글을 써 줘.",
+   answer:'send', why:"현장 소개 정보일 뿐, 고객 개인 정보가 아닙니다. 그대로 보내도 됩니다."},
+  {text:"토요일 오후 2시 모델하우스 방문 예약 고객에게 보낼 안내 문자를 3줄로 써 줘. 주차 가능하다고 알려 줘.",
+   answer:'send', why:"'방문 예약 고객'이라고만 했고 이름·연락처가 없습니다. 이렇게 쓰면 안전합니다."},
+  {text:"임대 관리 민원 중 '엘리베이터 고장'과 '주차 불편'이 많았어. 입주민 공지문 초안을 써 줘.",
+   answer:'send', why:"민원 내용만 있고 누가, 몇 호에서 넣었는지는 없습니다. 그대로 가능합니다."},
+  {text:"거래처에 보낼 견적 요청 메일을 정중한 존댓말로 써 줘. 회신 기한은 이번 주 금요일이야.",
+   answer:'send', why:"일반 사무 요청이고 사람 이름·연락처가 없습니다."},
+  {text:"고객 A는 40대 직장인이고 전용 26㎡에 관심이 있어. 토요일 방문 전에 준비할 질문 5개를 뽑아 줘.",
+   answer:'send', why:"이미 '고객 A'로 가려져 있습니다. 더 가릴 것이 없으니 그대로 보내면 됩니다."},
+  {text:"너는 10년 차 분양 마케터야. 직주근접을 원하는 2030 직장인에게 맞는 말투 예시를 3개 보여 줘.",
+   answer:'send', why:"역할과 상황만 알려 주는 좋은 질문입니다. 민감한 정보가 없습니다."},
+
+  /* ---------- 가리고 보내기 ---------- */
+  {parts:[{t:"김○○",mask:"고객 A"},{t:"님이"},{t:"토요일 오후 2시에"},{t:"모델하우스를 방문합니다."},{t:"연락처는"},{t:"010-0000-0000",mask:"[연락처]"},{t:"입니다."},{t:"안내 문자를 써 줘."}],
+   answer:'mask', why:"고객 이름은 '고객 A', 전화번호는 [연락처]로 바꿔도 AI는 문자를 똑같이 잘 씁니다."},
+  {parts:[{t:"상담 메모:"},{t:"홍길동",mask:"고객 A"},{t:"님,"},{t:"40대 직장인,"},{t:"전용 26㎡ 관심."},{t:"지금은"},{t:"성수동 가나아파트 101동 1001호",mask:"성수동 아파트"},{t:"거주."},{t:"상담 요약을 써 줘."}],
+   answer:'mask', why:"동·호수까지 쓰면 누구 집인지 알 수 있습니다. '성수동 아파트'까지만 씁니다."},
+  {parts:[{t:"성수동 가나오피스텔 301호",mask:"성수동 오피스텔"},{t:"입주민"},{t:"이○○",mask:"고객 A"},{t:"님이"},{t:"누수 민원을"},{t:"넣었습니다."},{t:"답변 초안을 써 줘."}],
+   answer:'mask', why:"민원 내용(누수)은 그대로, 호수와 이름만 가리면 됩니다."},
+  {parts:[{t:"박○○",mask:"고객 A"},{t:"님께 보낼"},{t:"일요일 오전 11시"},{t:"방문 예약 확인 문자를 써 줘."},{t:"문의는"},{t:"회사 대표번호 1500-0000"},{t:"으로 안내해 줘."}],
+   answer:'mask', why:"고객 이름만 가립니다. 회사 대표번호는 공개된 정보라 그대로 둬도 됩니다."},
+  {parts:[{t:"토요일 방문 예약 두 분입니다."},{t:"김○○",mask:"고객 A"},{t:"010-0000-0000",mask:"[연락처]"},{t:"그리고"},{t:"이○○",mask:"고객 B"},{t:"010-0000-0000",mask:"[연락처]"},{t:"두 분께 보낼"},{t:"주차 안내 문자를 써 줘."}],
+   answer:'mask', why:"명단을 통째로 붙여 넣기 쉽습니다. 이름은 고객 A·B, 번호는 [연락처]로 바꿉니다."},
+  {parts:[{t:"거래처 담당자"},{t:"최○○",mask:"담당자 A"},{t:"과장님"},{t:"휴대폰"},{t:"010-0000-0000",mask:"[연락처]"},{t:"으로 보낼"},{t:"회의 일정 변경 문자를"},{t:"써 줘."}],
+   answer:'mask', why:"고객이 아니어도 다른 사람의 이름과 휴대폰 번호는 가리고 보냅니다."},
+  {parts:[{t:"홍길동",mask:"고객 A"},{t:"님 이메일"},{t:"gildong@example.com",mask:"[연락처]"},{t:"으로 보낼"},{t:"분양 일정 안내 메일을"},{t:"써 줘."}],
+   answer:'mask', why:"이메일 주소도 연락처입니다. 이름과 함께 가립니다."},
+  {parts:[{t:"성수동"},{t:"오피스텔에 관심 있는"},{t:"김○○",mask:"고객 A"},{t:"님이"},{t:"분양가를 물었습니다."},{t:"아직 미정이라고"},{t:"정중히 답하는 문자를 써 줘."}],
+   answer:'mask', why:"'성수동'은 동네 이름이라 그대로 둡니다. 가릴 것은 고객 이름 하나입니다."},
+  {parts:[{t:"성수동 가나빌딩 502호",mask:"성수동 사무실"},{t:"임차인"},{t:"박○○",mask:"고객 A"},{t:"님에게 보낼"},{t:"월세 납부일 안내 문자를"},{t:"써 줘."}],
+   answer:'mask', why:"건물 이름과 호수, 임차인 이름을 가리면 누구 이야기인지 알 수 없게 됩니다."},
+
+  /* ---------- 절대 금지 ---------- */
+  {text:"김○○ 고객 주민번호 900101-1****** 로 계약서 초안의 빈칸을 채워 줘.",
+   answer:'never', why:"주민번호는 금지 5종입니다. 가려서도 넣지 않습니다. 빈칸은 직접 채웁니다."},
+  {text:"환불 계좌는 가나은행 000-00-000000 입니다. 이 내용으로 환불 안내 문자를 써 줘.",
+   answer:'never', why:"계좌번호는 금지 5종입니다. 문자 틀만 받아서 번호는 나중에 직접 넣습니다."},
+  {text:"회사 그룹웨어 비밀번호가 pass0000 인데, 이것과 비슷하면서 더 안전한 비밀번호를 추천해 줘.",
+   answer:'never', why:"비밀번호는 어떤 이유로도 AI 창에 넣지 않습니다. 단톡방에 올리는 것과 같습니다."},
+  {text:"법인카드 번호 0000-0000-0000-0000 으로 결제한 지난달 내역을 표로 정리해 줘.",
+   answer:'never', why:"카드번호는 금지 5종입니다. 표 정리에는 카드번호가 필요하지도 않습니다."},
+  {text:"해외 출장자 홍길동, 여권번호 M0000****. 이 정보로 출장 신청서를 써 줘.",
+   answer:'never', why:"여권번호는 금지 5종입니다. 신청서 양식만 받아서 번호는 직접 적습니다."},
+  {text:"오늘 할 일: ① 주간 회의 자료 준비 ② 공용 메일 비번 0000 으로 로그인해서 견적서 받기. 이 메모를 보기 좋게 정리해 줘.",
+   answer:'never', why:"메모 속에 비밀번호가 섞여 있습니다. 통째로 붙여 넣기 전에 한 번 훑어보세요."},
+  {text:"김○○ 님(010-0000-0000) 계약금은 계좌 000-00-000000 으로 받기로 했습니다. 안내 문자를 써 줘.",
+   answer:'never', why:"이름·연락처는 가리면 되지만, 계좌번호가 하나라도 있으면 그 문장은 절대 금지입니다."},
+  {text:"관리비 자동이체 신청: 이○○, 주민번호 900101-2******, 카드 0000-0000-0000-0000. 신청 확인 메일을 써 줘.",
+   answer:'never', why:"주민번호와 카드번호가 함께 있습니다. 금지 5종은 가리기가 아니라 아예 빼야 합니다."}
+];
+
+/* ---------- 게임 설정 ---------- */
+const TOTAL = 12;          // 한 판 카드 수
+const TIME_LIMIT = 15;     // 단계마다 제한 시간(초)
+const MAX_WARN = 7;        // 계정 정지 경고 수 (실습 사이트 규칙과 같은 숫자)
+const PT_CORRECT = 10;     // 정답 점수
+const PT_WRONG_TAP = 2;    // 가릴 필요 없는 조각을 탭했을 때 감점
+const BEST_KEY = 'wb-w1-guard-best';
+const LABEL = {send:'그대로 보내기', mask:'가리고 보내기', never:'절대 금지', timeout:'시간 초과'};
+
+const $ = id => document.getElementById(id);
+let state = null, raf = 0;
+
+function loadBest(){ try{ return parseInt(localStorage.getItem(BEST_KEY),10) || 0; }catch(e){ return 0; } }
+function saveBest(v){ try{ localStorage.setItem(BEST_KEY, String(v)); }catch(e){} }
+
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function cardText(c){ return c.text || c.parts.map(p=>p.t).join(' '); }
+function maskedText(c){ return c.parts.map(p=>p.mask||p.t).join(' '); }
+
+/* 세 종류가 고루 나오도록: 종류마다 3장씩 먼저 뽑고 나머지는 무작위 */
+function pickCards(){
+  const picked = [], rest = [];
+  ['send','mask','never'].forEach(k=>{
+    const g = shuffle(CARDS.filter(c=>c.answer===k));
+    picked.push(...g.slice(0,3)); rest.push(...g.slice(3));
+  });
+  picked.push(...shuffle(rest).slice(0, Math.max(0, TOTAL - picked.length)));
+  return shuffle(picked).slice(0, TOTAL);
+}
+
+function show(id){
+  ['scr-start','scr-play','scr-result'].forEach(s=>$(s).classList.toggle('on', s===id));
+  window.scrollTo(0,0);
+}
+
+function startGame(){
+  state = {deck:pickCards(), i:0, warn:0, correct:0, score:0, wrong:[], stage:1, locked:false, masked:null, deadline:0};
+  show('scr-play');
+  showCard();
+}
+
+function renderHud(){
+  $('hud-count').textContent = (state.i+1) + ' / ' + state.deck.length;
+  $('hud-warn').textContent = '경고 ' + state.warn + '/' + MAX_WARN;
+  let h = '';
+  for(let k=0;k<MAX_WARN;k++) h += '<i' + (k<state.warn?' class="on"':'') + '></i>';
+  $('boxes').innerHTML = h;
+}
+
+function showCard(){
+  const c = state.deck[state.i];
+  state.stage = 1; state.locked = false; state.masked = null;
+  renderHud();
+  $('msg-label').textContent = 'AI에게 보내려는 문장';
+  $('msg-body').textContent = cardText(c);
+  $('hint').textContent = ''; $('hint').className = 'hint';
+  $('choices').hidden = false;
+  $('btn-send').hidden = true;
+  $('fb').hidden = true;
+  $('btn-next').hidden = true;
+  startTimer();
+}
+
+/* ---------- 타이머 ---------- */
+function startTimer(){
+  cancelAnimationFrame(raf);
+  state.deadline = performance.now() + TIME_LIMIT*1000;
+  tick();
+}
+function tick(){
+  const left = state.deadline - performance.now();
+  const r = Math.max(0, left / (TIME_LIMIT*1000));
+  const bar = $('bar');
+  bar.style.width = (r*100) + '%';
+  bar.classList.toggle('low', r < 1/3);
+  if(left <= 0){ finishCard(false, 'timeout'); return; }
+  raf = requestAnimationFrame(tick);
+}
+function stopTimer(){ cancelAnimationFrame(raf); }
+
+/* ---------- 1단계: 분류 ---------- */
+function choose(a){
+  if(!state || state.locked || state.stage !== 1) return;
+  const c = state.deck[state.i];
+  if(a !== c.answer){ finishCard(false, a); return; }
+  if(c.answer === 'mask'){ startMaskStage(); return; }
+  finishCard(true, a);
+}
+
+/* ---------- 2단계: 가리기 ---------- */
+function startMaskStage(){
+  const c = state.deck[state.i];
+  state.stage = 2;
+  state.masked = c.parts.map(()=>false);
+  $('msg-label').textContent = '2단계 · 가려야 할 부분을 탭하세요';
+  const box = document.createElement('div');
+  box.className = 'chips';
+  c.parts.forEach((p,idx)=>{
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = p.t; b.dataset.i = idx;
+    b.addEventListener('click', ()=>tapChip(idx, b));
+    box.appendChild(b);
+  });
+  $('msg-body').textContent = '';
+  $('msg-body').appendChild(box);
+  $('choices').hidden = true;
+  $('btn-send').hidden = false;
+  $('hint').className = 'hint ok';
+  $('hint').textContent = '맞습니다. 가릴 것을 모두 가린 뒤 보내기를 누르세요.';
+  startTimer();
+}
+
+function tapChip(idx, b){
+  if(state.locked || state.stage !== 2) return;
+  const p = state.deck[state.i].parts[idx];
+  if(p.mask){
+    if(state.masked[idx]) return;
+    state.masked[idx] = true;
+    b.textContent = p.mask; b.classList.add('done');
+    $('hint').className = 'hint ok';
+    $('hint').textContent = '가렸습니다: ' + p.t + ' → ' + p.mask;
+  }else{
+    state.score = Math.max(0, state.score - PT_WRONG_TAP);
+    b.classList.remove('oops'); void b.offsetWidth; b.classList.add('oops');
+    $('hint').className = 'hint bad';
+    $('hint').textContent = '가릴 필요 없는 부분입니다. (-' + PT_WRONG_TAP + '점)';
+  }
+}
+
+function sendMasked(){
+  if(state.locked || state.stage !== 2) return;
+  const c = state.deck[state.i];
+  const all = c.parts.every((p,idx)=>!p.mask || state.masked[idx]);
+  finishCard(all, all ? 'mask' : 'unmasked');
+}
+
+/* ---------- 카드 마무리 + 한 줄 피드백 ---------- */
+function finishCard(ok, given){
+  if(state.locked) return;
+  state.locked = true;
+  stopTimer();
+  const c = state.deck[state.i];
+  let title;
+  if(ok){
+    state.correct++; state.score += PT_CORRECT;
+    title = '통과! 정답: ' + LABEL[c.answer];
+  }else{
+    state.warn++;
+    const mine = given === 'timeout' ? (state.stage===2 ? '시간 초과(가리는 중)' : '시간 초과')
+               : given === 'unmasked' ? '덜 가리고 보냄' : LABEL[given];
+    state.wrong.push({card:c, mine:mine});
+    title = (given === 'timeout' ? '시간 초과' : given === 'unmasked' ? '가릴 것이 남았습니다' : '틀렸습니다')
+          + ' · 경고 ' + state.warn + '/' + MAX_WARN + ' · 정답: ' + LABEL[c.answer];
+  }
+  // 2단계였다면 조각을 잠그고 놓친 부분을 보여 준다
+  if(state.stage === 2){
+    document.querySelectorAll('#msg-body .chip').forEach(b=>{
+      const idx = +b.dataset.i, p = c.parts[idx];
+      b.disabled = true;
+      if(p.mask && !state.masked[idx]){ b.textContent = p.t + ' → ' + p.mask; b.classList.add('miss'); }
+    });
+  }
+  renderHud();
+  $('choices').hidden = true;
+  $('btn-send').hidden = true;
+  $('hint').textContent = '';
+  $('fb').className = 'fb ' + (ok ? 'good' : 'wrong');
+  $('fb-title').textContent = title;
+  $('fb-why').textContent = c.why;
+  $('fb').hidden = false;
+  const over = state.warn >= MAX_WARN, last = state.i >= state.deck.length - 1;
+  $('btn-next').textContent = over ? '계정 정지 확인' : last ? '결과 보기' : '다음 카드';
+  $('btn-next').hidden = false;
+  $('btn-next').scrollIntoView({block:'nearest'});
+}
+
+function next(){
+  if(state.warn >= MAX_WARN || state.i >= state.deck.length - 1){ showResult(); return; }
+  state.i++;
+  showCard();
+}
+
+/* ---------- 결과 ---------- */
+function gradeOf(n, total){
+  if(n >= total) return ['수석 경비원', '한 장도 놓치지 않았습니다. 단톡방이 안전합니다.'];
+  if(n >= total - 2) return ['든든한 경비원', '거의 다 막았습니다. 틀린 카드만 한 번 더 보세요.'];
+  if(n >= Math.ceil(total * 0.6)) return ['수습 경비원', '기본은 잡혔습니다. 금지 5종과 가릴 3종을 다시 떠올려 보세요.'];
+  return ['신입 경비원', '괜찮습니다. 아래 틀린 카드를 읽고 한 판만 더 해 보세요.'];
+}
+
+function showResult(){
+  stopTimer();
+  const suspended = state.warn >= MAX_WARN;
+  const total = state.deck.length;
+  const g = suspended ? ['등급: 근무 중단', '정지 전까지 ' + (state.i+1) + '장을 검사했습니다. 아래 틀린 카드를 읽고 다시 도전해 보세요.'] : gradeOf(state.correct, total);
+  $('suspend').hidden = !suspended;
+  $('res-grade').textContent = suspended ? g[0] : '등급: ' + g[0];
+  $('res-msg').textContent = g[1];
+  $('res-correct').textContent = state.correct + '/' + total;
+  $('res-warn').textContent = state.warn + '/' + MAX_WARN;
+  $('res-score').textContent = state.score;
+  const best = loadBest();
+  if(state.score > best){ saveBest(state.score); $('res-best').textContent = '최고 점수를 새로 세웠습니다: ' + state.score + '점'; }
+  else $('res-best').textContent = '내 최고 점수: ' + best + '점';
+
+  const ul = $('review'); ul.innerHTML = '';
+  if(!state.wrong.length){
+    const li = document.createElement('li'); li.textContent = '틀린 카드가 없습니다. 훌륭합니다.'; ul.appendChild(li);
+  }
+  state.wrong.forEach(w=>{
+    const li = document.createElement('li');
+    const q = document.createElement('div'); q.className = 'q'; q.textContent = cardText(w.card);
+    const a = document.createElement('p');
+    a.innerHTML = '<span class="bad"></span> → <b class="ok"></b>';
+    a.querySelector('.bad').textContent = '내 선택: ' + w.mine;
+    a.querySelector('.ok').textContent = '정답: ' + LABEL[w.card.answer];
+    li.appendChild(q); li.appendChild(a);
+    if(w.card.parts){
+      const m = document.createElement('p'); m.textContent = '가린 문장: ' + maskedText(w.card); li.appendChild(m);
+    }
+    const y = document.createElement('p'); y.className = 'muted'; y.textContent = w.card.why;
+    li.appendChild(y);
+    ul.appendChild(li);
+  });
+  show('scr-result');
+}
+
+function renderBest(){
+  const b = loadBest();
+  $('best-line').textContent = b ? '내 최고 점수: ' + b + '점' : '';
+}
+
+/* ---------- 이벤트 ---------- */
+$('btn-start').addEventListener('click', startGame);
+$('btn-retry').addEventListener('click', startGame);
+$('btn-next').addEventListener('click', next);
+$('btn-send').addEventListener('click', sendMasked);
+document.querySelectorAll('#choices .choice').forEach(b=>b.addEventListener('click', ()=>choose(b.dataset.a)));
+renderBest();
+</script>
+</body>
+</html>

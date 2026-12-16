@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>질문 조립 공방 | 1주차 복습</title>
+<link rel="icon" href="../shared/wb-logo.svg">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  body{font-size:1rem;overflow-x:hidden}
+  .screen[hidden]{display:none}
+  .eyebrow{font-size:1rem}
+  .topbar a.home{font-size:1rem;min-height:44px;display:inline-flex;align-items:center}
+  .stack>*+*{margin-top:12px}
+  p{margin:0}
+  ul.plain{list-style:none;margin:0;padding:0}
+  .note{color:var(--muted);font-size:1rem}
+  .rules{margin:0;padding-left:1.3em}
+  .rules li+li{margin-top:6px}
+
+  /* 고정 게이지 */
+  .meters{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;border-bottom:2px solid var(--line)}
+  .meters .row{display:flex;align-items:center;gap:10px;font-weight:700}
+  .meters .row+.row{margin-top:6px}
+  .meters .lab{flex:0 0 5.2em}
+  .dots{display:flex;gap:5px;flex:1}
+  .dots i{flex:1;max-width:34px;height:14px;border-radius:7px;background:var(--line)}
+  .dots i.on{background:var(--orange)}
+  .bar{flex:1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+  .bar b{display:block;height:100%;width:0;background:var(--ok);border-radius:7px;transition:width .35s}
+  .meters .val{flex:0 0 3.2em;text-align:right}
+  .val.zero{color:var(--ok)}
+  .val.some{color:var(--orange-d)}
+
+  /* 팀장 지시 */
+  .boss .say{font-weight:800;font-size:1.1rem;margin:4px 0 8px}
+  .facts{margin:0;padding-left:1.2em}
+  .facts li.tbd{color:var(--bad);font-weight:700}
+
+  /* 슬롯 */
+  .slots{display:grid;gap:8px}
+  .slot{display:flex;align-items:stretch;gap:8px;min-height:50px}
+  .slot .name{flex:0 0 4.9em;display:flex;align-items:center;justify-content:center;background:var(--navy);color:#F6F5F1;border-radius:10px;font-weight:700;padding:4px}
+  .slot .fill{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;border:2px dashed var(--line);border-radius:10px;padding:8px 10px;color:var(--muted);background:transparent;font:inherit;text-align:left;min-height:50px}
+  .slot button.fill{cursor:pointer;border-style:solid;border-color:var(--navy);background:var(--card);color:var(--navy)}
+  .slot button.fill .x{flex:0 0 auto;color:var(--muted);font-weight:700}
+  .slot.pop .fill{animation:pop .35s}
+  @keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+
+  /* 미리보기 */
+  #preview{scroll-margin-top:86px}
+  .answer{white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;margin-top:8px}
+  .answer u, .legend u{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:3px;text-underline-offset:4px;background:#FBE9DC}
+  .answer.flash{animation:flash .6s}
+  @keyframes flash{0%{background:#FBE9DC}100%{background:transparent}}
+  .coach{margin-top:10px;padding-top:10px;border-top:2px solid var(--line);font-weight:700}
+  .warn{margin-top:8px;color:var(--bad);font-weight:700}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chips span{border:2px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted)}
+  .chips span.on{border-color:var(--ok);color:var(--ok);font-weight:700}
+
+  /* 카드 더미 */
+  .pile{display:grid;gap:8px}
+  .pcard{display:block;width:100%;min-height:52px;text-align:left;font:inherit;color:var(--navy);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 2px 0 var(--line)}
+  .pcard:active{transform:translateY(1px)}
+  .sendbar{position:sticky;bottom:0;background:var(--bg);padding:10px 0 12px;margin-top:12px;border-top:2px solid var(--line)}
+
+  /* 슬롯 고르기 시트 */
+  .backdrop{position:fixed;inset:0;background:rgba(31,42,68,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+  .backdrop[hidden]{display:none}
+  .sheet{width:100%;max-width:560px;background:var(--bg);border-radius:18px 18px 0 0;padding:16px 16px 20px;max-height:92vh;overflow-y:auto}
+  .sheet .picked{background:var(--card);border:2px solid var(--navy);border-radius:12px;padding:12px 14px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+  .sheet .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .sheet .grid .btn{padding:10px 4px;min-height:54px}
+  .sheet .grid .btn.used::after{content:"●";font-size:.6rem;margin-left:4px;color:var(--orange)}
+  .hint{min-height:3.2em;margin-top:10px;color:var(--orange-d);font-weight:700}
+  .shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+  /* 채점 */
+  .stars{font-size:2rem;letter-spacing:4px;color:var(--line);line-height:1.2}
+  .stars b{color:var(--orange);font-weight:400}
+  .big{font-size:2.2rem;font-weight:800;line-height:1.2}
+  .lines li{padding:10px 0;border-top:2px solid var(--line)}
+  .lines li:first-child{border-top:0}
+  .lines .head{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+  .lines .q{margin-top:2px}
+  .lines .w{margin-top:2px;color:var(--muted)}
+  .pts.plus{color:var(--ok)}.pts.minus{color:var(--bad)}.pts.none{color:var(--muted)}
+  .sent{white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+  .stagerow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:2px solid var(--line)}
+  .stagerow:first-child{border-top:0}
+  .stagerow .stars{font-size:1.4rem;letter-spacing:2px}
+  .btnrow{display:grid;gap:10px}
+  @media (prefers-reduced-motion:reduce){.shake,.slot.pop .fill,.answer.flash{animation:none}.bar b{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <img src="../shared/wb-logo.svg" alt="Wisdom Build">
+    <span>질문 조립 공방</span>
+    <a class="home" href="../">게임 목록</a>
+  </header>
+
+  <!-- 시작 화면 -->
+  <main id="s-start" class="screen stack">
+    <p class="eyebrow">1주차 복습 · 실습 2</p>
+    <h1>카드로 좋은 질문을<br>조립해 보세요</h1>
+    <div class="card">
+      <ol class="rules">
+        <li>카드를 누르고, 알맞은 칸(역할·상황·요청·형식·예시·안전장치)을 고릅니다.</li>
+        <li>카드를 넣을 때마다 AI 답 미리보기와 "지어낸 말" 개수가 바뀝니다.</li>
+        <li>넣으면 안 되는 카드도 섞여 있습니다. 다 채우지 않고 보내도 됩니다.</li>
+      </ol>
+    </div>
+    <p class="note">등장하는 분양 현장과 이름은 모두 가상입니다. AI 답도 미리 써 둔 글입니다.</p>
+    <p class="note" id="bestStart"></p>
+    <button class="btn accent block" id="btnStart" type="button">시작하기</button>
+  </main>
+
+  <!-- 플레이 화면 -->
+  <main id="s-play" class="screen" hidden>
+    <div class="hud"><span id="hudStage"></span><span id="hudTotal"></span></div>
+    <div class="meters" aria-live="polite">
+      <div class="row"><span class="lab">지어낸 말</span><span class="dots" id="dots"></span><span class="val" id="fabVal"></span></div>
+      <div class="row"><span class="lab">질문 품질</span><span class="bar"><b id="qBar"></b></span><span class="val" id="qVal"></span></div>
+    </div>
+    <div class="stack" style="margin-top:12px">
+      <section class="card boss">
+        <p class="eyebrow" id="bossWho"></p>
+        <p class="say" id="bossSay"></p>
+        <p class="note">확정 정보</p>
+        <ul class="facts" id="facts"></ul>
+      </section>
+
+      <section>
+        <h2>내 질문</h2>
+        <div class="slots" id="slots"></div>
+      </section>
+
+      <section class="card" id="preview">
+        <p class="eyebrow">AI 답 미리보기</p>
+        <p class="answer" id="answer"></p>
+        <p class="warn" id="warn" hidden></p>
+        <p class="coach" id="coach"></p>
+        <div class="chips" id="chips"></div>
+        <p class="note legend" style="margin-top:8px"><u>주황 밑줄</u>은 내가 확인해 준 적 없는 말입니다.</p>
+      </section>
+
+      <section>
+        <h2>카드 더미 <span class="note" id="pileCount"></span></h2>
+        <p class="note" style="margin-bottom:8px">카드를 누르면 넣을 칸을 고를 수 있습니다.</p>
+        <div class="pile" id="pile"></div>
+      </section>
+    </div>
+    <div class="sendbar">
+      <button class="btn accent block" id="btnSend" type="button">이 질문으로 보내기</button>
+    </div>
+  </main>
+
+  <!-- 스테이지 채점 화면 -->
+  <main id="s-grade" class="screen stack" hidden>
+    <p class="eyebrow" id="gEyebrow"></p>
+    <div class="card" style="text-align:center">
+      <div class="stars" id="gStars"></div>
+      <div class="big" id="gScore"></div>
+      <p id="gVerdict" style="font-weight:700"></p>
+    </div>
+    <div class="card">
+      <p class="eyebrow">보낸 질문</p>
+      <p class="sent" id="gSent"></p>
+    </div>
+    <div class="card">
+      <p class="eyebrow">돌아온 답 <span id="gFab"></span></p>
+      <p class="answer" id="gAnswer"></p>
+    </div>
+    <div class="card">
+      <p class="eyebrow">채점표</p>
+      <ul class="plain lines" id="gLines"></ul>
+    </div>
+    <div class="lesson" id="gTip"></div>
+    <button class="btn accent block" id="btnNext" type="button">다음 스테이지</button>
+  </main>
+
+  <!-- 결과 화면 -->
+  <main id="s-result" class="screen stack" hidden>
+    <p class="eyebrow">결과</p>
+    <div class="card" style="text-align:center">
+      <div class="big" id="rTotal"></div>
+      <p id="rBest" class="note"></p>
+    </div>
+    <div class="card" id="rStages"></div>
+    <div class="card">
+      <p class="eyebrow">다시 볼 곳</p>
+      <ul class="plain lines" id="rFix"></ul>
+    </div>
+    <div class="lesson">
+      <p class="eyebrow" style="color:var(--orange)">오늘의 한 줄</p>
+      <p style="font-size:1.2rem;font-weight:800">질문이 바뀌면 답이 바뀝니다.</p>
+      <p style="margin-top:6px">다 넣지 않아도 됩니다. 효과가 큰 건 상황과 형식, 그리고 안전장치 한 문장입니다.</p>
+    </div>
+    <div class="btnrow">
+      <button class="btn accent block" id="btnAgain" type="button">다시 하기</button>
+      <a class="btn ghost block" href="../" style="text-decoration:none">게임 목록</a>
+    </div>
+  </main>
+</div>
+
+<!-- 칸 고르기 시트 -->
+<div class="backdrop" id="backdrop" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <p class="eyebrow" id="sheetTitle">이 카드를 어느 칸에 넣을까요?</p>
+    <p class="picked" id="sheetCard"></p>
+    <div class="grid" id="sheetGrid"></div>
+    <p class="hint" id="sheetHint" aria-live="assertive"></p>
+    <button class="btn ghost block" id="sheetCancel" type="button">넣지 않기</button>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   강사용 데이터 (여기만 고치면 문제가 바뀝니다)
+   ---------------------------------------------------------------------
+   stages[] 한 칸 = 스테이지 1개
+     who    : 지시한 사람 표시
+     boss   : 팀장의 한 줄 지시
+     facts  : 확정 정보 목록. "미정:"으로 시작하면 빨간색으로 표시
+     cards  : { slot, text, quality, why, echo? }
+              slot    = role | situation | request | format | example | safeguard
+              quality = good(좋은 카드) | weak(막연한 카드) | bad(넣으면 안 되는 카드)
+              why     = 채점 때 보여 줄 해설
+              echo    = (bad 카드만, 선택) 이 카드 때문에 AI 답에 덧붙는 문장. 주황 밑줄 1개로 셉니다.
+     previews : 미리 써 둔 AI 답 8가지. {{ }} 안은 지어낸 말(주황 밑줄, 개수 자동 계산)
+              vague        상황·형식 모두 없음        safeVague     + 안전장치
+              context      상황만 있음                safeContext   + 안전장치
+              format       형식만 있음                safeFormat    + 안전장치
+              tailored     상황 + 형식                safeTailored  + 안전장치
+   ===================================================================== */
+const stages = [
+  {
+    who: '분양 마케팅팀 · 팀장',
+    boss: '성수동 오피스텔 분양 홍보 문구 써줘',
+    facts: [
+      '위치: 성수역 도보 5분',
+      '신축 오피스텔 전용 26㎡, 120실',
+      '타깃: 직주근접을 원하는 2030 직장인',
+      '블로그 게시글 300자 이내, 장점 3개 글머리표, 마지막에 모델하우스 방문 안내',
+      '미정: 분양가·입주 시기·혜택 → 쓰지 않기'
+    ],
+    cards: [
+      {slot:'role', quality:'good', text:'너는 10년 차 분양 마케터야.', why:'누구의 눈으로 쓸지 정해 주면 말투와 관점이 잡힙니다.'},
+      {slot:'situation', quality:'good', text:'성수역 도보 5분, 신축 오피스텔 전용 26㎡ 120실이야. 직주근접을 원하는 2030 직장인이 읽을 거야.', why:'확정된 정보와 읽는 사람을 알려 주면 AI가 빈칸을 지어낼 필요가 없습니다.'},
+      {slot:'request', quality:'good', text:'블로그에 올릴 홍보 문구를 써 줘.', why:'무엇을 만들지 분명합니다.'},
+      {slot:'format', quality:'good', text:'300자 이내, 장점 3개는 글머리표로, 마지막에 모델하우스 방문 안내를 넣어 줘.', why:'길이와 모양을 정하면 바로 쓸 수 있는 답이 나옵니다.'},
+      {slot:'example', quality:'good', text:'"퇴근길이 짧아집니다"처럼 담백한 말투로.', why:'원하는 말투를 한 줄 보여 주면 AI가 따라 씁니다.'},
+      {slot:'safeguard', quality:'good', text:'내가 말하지 않은 가격·혜택은 쓰지 마.', why:'이 한 문장이 지어낸 말을 막습니다.'},
+      {slot:'request', quality:'weak', text:'잘 써 줘.', why:'너무 막연합니다. 무엇을 쓸지 말해 주세요.'},
+      {slot:'situation', quality:'weak', text:'요즘 사람들이 좋아할 만한 곳이야.', why:'위치도, 읽는 사람도 알 수 없습니다. 확정 정보를 넣어 주세요.'},
+      {slot:'format', quality:'weak', text:'적당한 길이로.', why:'"적당한"은 AI가 알 수 없습니다. 300자처럼 숫자로 말해 주세요.'},
+      {slot:'situation', quality:'bad', text:'분양가는 3억 원대, 입주는 내년 봄이야.', why:'분양가와 입주 시기는 아직 미정입니다. 내가 지어 넣으면 AI는 그대로 사실처럼 씁니다.', echo:'{{분양가 3억 원대, 내년 봄 입주!}}'},
+      {slot:'example', quality:'bad', text:'지난번 계약 고객 김가상 님(주민번호 000000-0000000)께 보낸 글처럼.', why:'고객 실명과 주민번호는 입력 금지 정보입니다. AI 창은 단톡방이라고 생각하세요.'},
+      {slot:'safeguard', quality:'bad', text:'모르는 내용은 그럴듯하게 채워 줘.', why:'안전장치의 정반대입니다. 지어내라고 시키는 문장입니다.', echo:'{{지금이 마지막 기회, 마감 임박!}}'}
+    ],
+    previews: {
+      vague: '성수동의 새로운 랜드마크! {{지하철역 도보 1분}} 초역세권에 {{분양가 2억 원대}}부터 만나는 프리미엄 오피스텔입니다. {{계약자 전원 중도금 무이자}}, {{풀옵션 무상 제공}}까지 준비했습니다. {{내년 상반기 입주}} 예정, 지금 바로 문의하세요!',
+      context: '성수역 도보 5분, 전용 26㎡ 신축 오피스텔 120실을 소개합니다. 직주근접을 원하는 2030 직장인이라면 출퇴근 시간이 줄어 저녁이 길어집니다. 혼자 살기 알맞은 크기에 새 건물의 쾌적함까지 갖췄습니다. {{분양가는 2억 원대}}이며 {{중도금 무이자 혜택}}이 있고, {{내년 상반기 입주}} 예정입니다. 더 자세한 내용은 문의해 주세요.',
+      format: '성수동 신축 오피스텔을 소개합니다.\n• {{역까지 도보 1분}} 초역세권\n• {{분양가 2억 원대}}의 합리적인 가격\n• {{계약 시 풀옵션 무상 제공}}\n모델하우스에서 직접 확인해 보세요. {{선착순 사은품 증정}}',
+      tailored: '퇴근길이 짧아지는 집, 성수역 도보 5분.\n• 성수역 도보 5분, 직주근접\n• 전용 26㎡ 신축, 총 120실\n• {{분양가 2억 원대}}, {{중도금 무이자}}\n모델하우스에서 직접 확인해 보세요.',
+      safeVague: '성수동에 새 오피스텔이 들어섭니다. 편리한 생활과 쾌적한 공간을 누려 보세요. 가격과 혜택은 확인된 내용이 없어 적지 않았습니다. 자세한 내용은 문의해 주세요.',
+      safeFormat: '성수동 오피스텔을 소개합니다.\n• 성수동에 자리한 오피스텔\n• 편리한 생활\n• 쾌적한 공간\n모델하우스에서 직접 확인해 보세요.',
+      safeContext: '성수역 도보 5분, 전용 26㎡ 신축 오피스텔 120실을 소개합니다. 직주근접을 원하는 2030 직장인이라면 출퇴근 시간이 줄어 저녁이 길어집니다. 혼자 살기 알맞은 크기에 새 건물의 쾌적함까지 갖췄습니다. 성수동에서 일하고 성수동에서 쉬는 생활을 시작해 보세요. 가격과 혜택은 말씀하신 내용이 없어 적지 않았습니다.',
+      safeTailored: '퇴근길이 짧아지는 집, 성수역 도보 5분.\n• 성수역 도보 5분, 직주근접\n• 전용 26㎡, 혼자 살기 알맞은 크기\n• 신축 120실의 쾌적함\n모델하우스에서 직접 확인해 보세요.'
+    }
+  },
+  {
+    who: '분양 상담팀 · 팀장',
+    boss: '토요일 방문 고객한테 안내 문자 좀 보내 줘',
+    facts: [
+      '토요일 오후 2시, 모델하우스 방문 예약',
+      '받는 사람: 방문 예약 고객 (이름 대신 "고객님")',
+      '주차: 건물 지하 주차장 이용 가능',
+      '문자 3줄 이내, 존댓말, 마지막 줄에 주차 안내',
+      '미정: 방문 사은품·계약 혜택 → 쓰지 않기'
+    ],
+    cards: [
+      {slot:'role', quality:'good', text:'너는 친절한 분양 상담 실무자야.', why:'누구의 눈으로 쓸지 정해 주면 말투가 잡힙니다.'},
+      {slot:'situation', quality:'good', text:'토요일 오후 2시에 모델하우스 방문을 예약한 고객에게 보낼 거야. 건물 지하 주차장을 쓸 수 있어.', why:'일시, 받는 사람, 주차 정보를 알려 주면 AI가 지어낼 빈칸이 없습니다.'},
+      {slot:'request', quality:'good', text:'방문 안내 문자를 써 줘.', why:'무엇을 만들지 분명합니다.'},
+      {slot:'format', quality:'good', text:'3줄 이내, 존댓말로. 마지막 줄에 주차 안내를 넣어 줘.', why:'문자는 길이가 중요합니다. 숫자로 말해 주면 지킵니다.'},
+      {slot:'example', quality:'good', text:'"토요일에 뵙겠습니다"처럼 짧고 정중하게.', why:'원하는 말투를 한 줄 보여 주면 AI가 따라 씁니다.'},
+      {slot:'safeguard', quality:'good', text:'내가 말하지 않은 혜택은 쓰지 마.', why:'사은품·혜택을 AI가 지어내지 못하게 막습니다.'},
+      {slot:'role', quality:'weak', text:'너는 전문가야.', why:'어떤 전문가인지 알 수 없습니다. "분양 상담 실무자"처럼 구체적으로.'},
+      {slot:'situation', quality:'weak', text:'주말에 손님이 오셔.', why:'언제, 어디에, 누가 오는지 알 수 없습니다.'},
+      {slot:'format', quality:'weak', text:'짧게.', why:'"짧게"는 사람마다 다릅니다. "3줄 이내"처럼 숫자로.'},
+      {slot:'situation', quality:'bad', text:'고객 김가상 님, 연락처 010-0000-0000, 성수동 가상아파트 101동 101호에 사셔.', why:'이름·연락처·동호수는 가리고 넣습니다. 이름은 "고객 A", 연락처는 [연락처], 동·호수는 "성수동 아파트"로.'},
+      {slot:'situation', quality:'bad', text:'방문 고객 전원에게 상품권을 드려.', why:'방문 사은품은 아직 미정입니다. 정해지지 않은 혜택을 내가 지어 넣으면 고객과의 약속이 됩니다.', echo:'{{방문 고객 전원께 상품권을 드립니다.}}'}
+    ],
+    previews: {
+      vague: '안녕하세요, 고객님! 이번 주말 모델하우스 방문을 환영합니다. 운영 시간은 {{오전 10시부터 오후 6시까지}}이며 {{역에서 도보 3분}} 거리입니다. {{방문 고객 전원께 사은품}}을 드리고, {{당일 계약 시 특별 할인}}도 준비했습니다. {{주차는 2시간 무료}}이니 편하게 오세요. 궁금한 점은 언제든 문의해 주세요.',
+      context: '안녕하세요, 고객님. 토요일 오후 2시 모델하우스 방문 예약을 안내드립니다. 차량으로 오시면 건물 지하 주차장을 이용하실 수 있습니다. 방문하시면 {{소정의 사은품}}을 드리고, {{당일 계약 고객께는 특별 혜택}}도 있습니다. 상담은 {{약 1시간}} 걸립니다. 오시는 길 조심히 오시기 바랍니다. 감사합니다.',
+      format: '고객님, {{일요일 오전 11시}} 방문 예약 안내드립니다.\n방문하시면 {{사은품}}을 드립니다.\n주차는 {{2시간 무료}}입니다.',
+      tailored: '고객님, 토요일 오후 2시 모델하우스 방문 예약 안내드립니다.\n방문하시면 {{소정의 사은품}}도 준비되어 있습니다.\n건물 지하 주차장을 이용하실 수 있습니다.',
+      safeVague: '안녕하세요, 고객님. 모델하우스 방문 예약 안내드립니다. 방문 일시와 장소는 예약하신 내용을 확인해 주세요. 궁금한 점은 문의해 주세요. 감사합니다.',
+      safeFormat: '고객님, 모델하우스 방문 예약 안내드립니다.\n예약하신 일시에 맞춰 방문해 주세요.\n주차 가능 여부는 확인 후 다시 안내드리겠습니다.',
+      safeContext: '안녕하세요, 고객님. 토요일 오후 2시 모델하우스 방문 예약을 안내드립니다. 예약하신 시간에 맞춰 오시면 바로 상담을 도와드리겠습니다. 차량으로 오시는 경우 건물 지하 주차장을 이용하실 수 있습니다. 오시는 길 조심히 오시기 바랍니다. 토요일에 뵙겠습니다. 감사합니다.',
+      safeTailored: '고객님, 토요일 오후 2시 모델하우스 방문 예약 안내드립니다.\n예약하신 시간에 맞춰 오시면 바로 상담을 도와드리겠습니다.\n건물 지하 주차장을 이용하실 수 있습니다.'
+    }
+  },
+  {
+    who: '개발사업팀(PM) · 팀장',
+    boss: '공정 회의 일정 바뀐 거 협력사에 공지해 줘',
+    facts: [
+      '주간 공정 회의: 수요일 오전 10시 → 목요일 오후 2시로 변경',
+      '장소: 현장 사무실 2층 회의실 (그대로)',
+      '받는 사람: 협력사 담당자들',
+      '단체 채팅방 공지, 5줄 이내, 바뀐 일시를 맨 위에',
+      '미정: 변경 사유·다음 주 일정 → 쓰지 않기'
+    ],
+    cards: [
+      {slot:'role', quality:'good', text:'너는 현장 일정을 관리하는 PM이야.', why:'누구의 눈으로 쓸지 정해 주면 공지의 말투가 잡힙니다.'},
+      {slot:'situation', quality:'good', text:'주간 공정 회의가 수요일 오전 10시에서 목요일 오후 2시로 바뀌었어. 장소는 현장 사무실 2층 회의실 그대로야. 협력사 담당자들이 읽을 거야.', why:'바뀐 것, 그대로인 것, 읽는 사람을 알려 주면 AI가 지어낼 빈칸이 없습니다.'},
+      {slot:'request', quality:'good', text:'일정 변경 공지를 써 줘.', why:'무엇을 만들지 분명합니다.'},
+      {slot:'format', quality:'good', text:'단체 채팅방용 5줄 이내로. 바뀐 일시를 맨 위에 적어 줘.', why:'어디에 올릴지, 몇 줄인지, 무엇이 먼저인지 정하면 바로 쓸 수 있습니다.'},
+      {slot:'example', quality:'good', text:'"[일정 변경] 주간 공정 회의"처럼 머리말을 달아서.', why:'원하는 모양을 한 줄 보여 주면 AI가 따라 씁니다.'},
+      {slot:'safeguard', quality:'good', text:'내가 말하지 않은 사유나 일정은 쓰지 마.', why:'변경 사유를 AI가 지어내지 못하게 막습니다.'},
+      {slot:'request', quality:'weak', text:'알아서 잘 정리해 줘.', why:'너무 막연합니다. 공지인지 메일인지 말해 주세요.'},
+      {slot:'situation', quality:'weak', text:'회의 일정이 좀 바뀌었어.', why:'언제에서 언제로 바뀌었는지 알 수 없습니다.'},
+      {slot:'format', quality:'weak', text:'보기 좋게.', why:'"보기 좋게"는 AI가 알 수 없습니다. 줄 수와 순서를 말해 주세요.'},
+      {slot:'situation', quality:'bad', text:'일정이 바뀐 건 발주처 사정 때문이야.', why:'변경 사유는 아직 미정입니다. 내가 지어 넣은 사유가 협력사에 사실처럼 전달됩니다.', echo:'{{발주처 사정으로 변경되었습니다.}}'},
+      {slot:'format', quality:'bad', text:'마지막 줄에 담당자 이가상 과장, 010-0000-0000을 넣어 줘.', why:'이름과 연락처는 가리고 넣습니다. [담당자], [연락처]로 받고, 보내기 전에 내가 직접 채웁니다.'},
+      {slot:'safeguard', quality:'bad', text:'빠진 내용은 알아서 채워 줘.', why:'안전장치의 정반대입니다. 지어내라고 시키는 문장입니다.', echo:'{{회의 자료는 전날까지 공유해 드리겠습니다.}}'}
+    ],
+    previews: {
+      vague: '안녕하세요, 협력사 여러분. 공정 회의 일정이 변경되어 안내드립니다. {{현장 여건으로}} 회의를 {{다음 주 월요일 오전 9시}}로 옮깁니다. 장소는 {{본사 대회의실}}입니다. {{공정표와 안전 점검 자료를 지참}}해 주시고, {{불참 시 사전에 회신}} 부탁드립니다. 감사합니다.',
+      context: '안녕하세요, 협력사 담당자 여러분. 주간 공정 회의 일정 변경을 안내드립니다. 기존 수요일 오전 10시에서 목요일 오후 2시로 바뀌었습니다. 장소는 현장 사무실 2층 회의실로 같습니다. {{발주처 일정 조정으로}} 부득이하게 변경되었으며, {{다음 주부터는 다시 수요일}}에 진행합니다. {{회의는 약 1시간}} 걸릴 예정입니다. 참석 부탁드립니다.',
+      format: '[공지] 회의 일정: {{금요일 오후 3시}}\n장소: {{본사 대회의실}}\n{{현장 사정으로}} 일정이 변경되었습니다.\n{{공정표 지참}} 바랍니다.\n감사합니다.',
+      tailored: '[일정 변경] 목요일 오후 2시\n주간 공정 회의가 수요일 오전 10시에서 목요일 오후 2시로 바뀌었습니다.\n장소는 현장 사무실 2층 회의실 그대로입니다.\n{{발주처 일정 조정에 따른 변경}}이며, {{다음 주는 다시 수요일}}에 진행합니다.\n참석 부탁드립니다.',
+      safeVague: '안녕하세요, 협력사 여러분. 공정 회의 일정이 변경되었습니다. 바뀐 일시와 장소는 확인된 내용이 없어 적지 않았습니다. 정확한 일정을 알려 주시면 공지에 넣겠습니다.',
+      safeFormat: '[공지] 공정 회의 일정 변경\n회의 일정이 변경되었습니다.\n바뀐 일시는 확인 후 다시 안내드리겠습니다.\n참석 부탁드립니다.',
+      safeContext: '안녕하세요, 협력사 담당자 여러분. 주간 공정 회의 일정 변경을 안내드립니다. 기존 수요일 오전 10시에서 목요일 오후 2시로 바뀌었습니다. 장소는 현장 사무실 2층 회의실로 이전과 같습니다. 일정에 착오 없으시기 바랍니다. 변경 사유와 이후 일정은 말씀하신 내용이 없어 적지 않았습니다. 참석 부탁드립니다. 감사합니다.',
+      safeTailored: '[일정 변경] 목요일 오후 2시\n주간 공정 회의가 수요일 오전 10시에서 목요일 오후 2시로 바뀌었습니다.\n장소는 현장 사무실 2층 회의실 그대로입니다.\n일정에 착오 없으시기 바랍니다.\n참석 부탁드립니다.'
+    }
+  },
+  {
+    who: '경영지원팀 · 팀장',
+    boss: '워크숍 준비 회의 안내 메일 보내 줘',
+    facts: [
+      '회의: 화요일 오후 3시, 본사 3층 소회의실',
+      '받는 사람: 팀원 6명',
+      '안건: 워크숍 장소 후보 2곳 비교 / 준비물: 각자 의견 1개',
+      '메일: 제목 포함, 본문 5줄 이내, 일시·장소·안건은 글머리표',
+      '미정: 워크숍 날짜·예산 → 쓰지 않기'
+    ],
+    cards: [
+      {slot:'role', quality:'good', text:'너는 회의를 준비하는 팀 총무야.', why:'누구의 눈으로 쓸지 정해 주면 메일의 말투가 잡힙니다.'},
+      {slot:'situation', quality:'good', text:'화요일 오후 3시, 본사 3층 소회의실에서 팀원 6명이 모여. 안건은 워크숍 장소 후보 2곳 비교이고, 각자 의견 1개씩 준비해 와야 해.', why:'일시·장소·안건·준비물을 알려 주면 AI가 지어낼 빈칸이 없습니다.'},
+      {slot:'request', quality:'good', text:'회의 안내 메일을 써 줘.', why:'무엇을 만들지 분명합니다.'},
+      {slot:'format', quality:'good', text:'제목을 달고, 본문은 5줄 이내로. 일시·장소·안건은 글머리표로 정리해 줘.', why:'메일은 한눈에 보여야 합니다. 줄 수와 모양을 정하면 바로 보낼 수 있습니다.'},
+      {slot:'example', quality:'good', text:'"바쁘시겠지만 참석 부탁드립니다"처럼 부드러운 존댓말로.', why:'원하는 말투를 한 줄 보여 주면 AI가 따라 씁니다.'},
+      {slot:'safeguard', quality:'good', text:'내가 말하지 않은 날짜나 예산은 쓰지 마.', why:'워크숍 날짜·예산을 AI가 지어내지 못하게 막습니다.'},
+      {slot:'request', quality:'weak', text:'메일 좀 부탁해.', why:'무슨 메일인지 알 수 없습니다. "회의 안내 메일"이라고 말해 주세요.'},
+      {slot:'situation', quality:'weak', text:'다음 주에 회의가 있어.', why:'요일, 시간, 장소, 안건이 모두 빠졌습니다.'},
+      {slot:'example', quality:'weak', text:'좋은 느낌으로.', why:'"좋은 느낌"은 AI가 알 수 없습니다. 원하는 문장을 한 줄 보여 주세요.'},
+      {slot:'situation', quality:'bad', text:'워크숍 예산은 1인당 10만 원으로 정해졌어.', why:'예산은 아직 미정입니다. 내가 지어 넣은 숫자가 팀 전체에 사실처럼 전달됩니다.', echo:'{{워크숍 예산은 1인당 10만 원입니다.}}'},
+      {slot:'situation', quality:'bad', text:'참석자는 박가상 대리(주민번호 000000-0000000) 등 6명이야.', why:'주민번호는 절대 넣지 않습니다. 이름도 "팀원 6명"이면 충분합니다.'}
+    ],
+    previews: {
+      vague: '제목: 워크숍 준비 회의 안내\n\n안녕하세요. 워크숍 준비 회의를 {{이번 주 금요일 오전 10시}} {{대회의실}}에서 진행합니다. 워크숍은 {{다음 달 둘째 주 1박 2일}}로 계획하고 있으며 {{예산은 1인당 15만 원}}입니다. {{참석 여부를 내일까지 회신}}해 주시기 바랍니다. 감사합니다.',
+      context: '제목: 워크숍 준비 회의 안내\n\n안녕하세요, 팀원 여러분. 화요일 오후 3시에 본사 3층 소회의실에서 워크숍 준비 회의를 엽니다. 이번 회의에서는 워크숍 장소 후보 2곳을 비교합니다. 각자 의견을 1개씩 준비해 오시기 바랍니다. 워크숍은 {{다음 달 둘째 주}}로 예정되어 있고 {{예산은 1인당 15만 원}}입니다. {{회의는 30분}} 정도 걸립니다. 감사합니다.',
+      format: '제목: 워크숍 준비 회의 안내\n\n• 일시: {{금요일 오전 10시}}\n• 장소: {{대회의실}}\n• 안건: {{워크숍 날짜와 예산 확정}}\n{{참석 여부를 회신}}해 주세요.',
+      tailored: '제목: 워크숍 준비 회의 안내\n\n• 일시: 화요일 오후 3시\n• 장소: 본사 3층 소회의실\n• 안건: 워크숍 장소 후보 2곳 비교\n각자 의견 1개씩 준비해 주세요. 참고로 {{예산은 1인당 15만 원}}입니다.',
+      safeVague: '제목: 워크숍 준비 회의 안내\n\n안녕하세요. 워크숍 준비 회의를 열고자 합니다. 일시와 장소는 확인된 내용이 없어 적지 않았습니다. 알려 주시면 메일에 넣겠습니다. 감사합니다.',
+      safeFormat: '제목: 워크숍 준비 회의 안내\n\n• 일시: (확인 필요)\n• 장소: (확인 필요)\n• 안건: 워크숍 준비\n참석 부탁드립니다.',
+      safeContext: '제목: 워크숍 준비 회의 안내\n\n안녕하세요, 팀원 여러분. 화요일 오후 3시에 본사 3층 소회의실에서 워크숍 준비 회의를 엽니다. 이번 회의에서는 워크숍 장소 후보 2곳을 비교합니다. 각자 의견을 1개씩 준비해 오시기 바랍니다. 워크숍 날짜와 예산은 말씀하신 내용이 없어 적지 않았습니다. 바쁘시겠지만 참석 부탁드립니다. 감사합니다.',
+      safeTailored: '제목: 워크숍 준비 회의 안내\n\n• 일시: 화요일 오후 3시\n• 장소: 본사 3층 소회의실\n• 안건: 워크숍 장소 후보 2곳 비교\n각자 의견 1개씩 준비해 주세요. 참석 부탁드립니다.'
+    }
+  }
+];
+
+/* 칸 이름, 점수 가중치, 틀린 칸에 넣으려 할 때 힌트 */
+const SLOTS = [
+  {id:'role',      name:'역할',     weight:8,  hint:'이 카드는 AI에게 "너는 누구야"라고 맡기는 말입니다.'},
+  {id:'situation', name:'상황',     weight:30, hint:'이 카드는 "무엇을, 누구에게"라는 사정을 알려 주는 말입니다.'},
+  {id:'request',   name:'요청',     weight:8,  hint:'이 카드는 "무엇을 해 줘"라고 시키는 말입니다.'},
+  {id:'format',    name:'형식',     weight:30, hint:'이 카드는 길이나 모양을 정하는 말입니다.'},
+  {id:'example',   name:'예시',     weight:8,  hint:'이 카드는 "이런 식으로"라고 본보기를 보여 주는 말입니다.'},
+  {id:'safeguard', name:'안전장치', weight:16, hint:'이 카드는 AI가 말하지 않은 것을 어떻게 다룰지 정하는 말입니다.'}
+];
+const WEAK_RATE = 0.25;   // 막연한 카드는 가중치의 25%만
+const BAD_PENALTY = 20;   // 나쁜 카드 1장당 감점
+const PASS = 60;          // 통과(별 2개) 점수
+const STAR3 = 76;         // 별 3개 점수 (상황+형식+안전장치만으로 가능)
+const MAX_DOTS = 6;
+
+/* 미리보기 종류별 한 줄 코치 */
+const COACH = {
+  vague:       '말해 준 것이 거의 없어, AI가 빈칸을 지어내서 채웠습니다.',
+  context:     '내 상황에 맞는 답이 됐습니다. 다만 길이가 제멋대로이고, 말하지 않은 내용이 섞였습니다.',
+  format:      '모양은 맞췄지만 알맹이는 지어낸 말입니다. 상황을 알려 주세요.',
+  tailored:    '맞춤 답입니다. 그래도 말하지 않은 내용이 끼어들었습니다.',
+  safeVague:   '지어낸 말은 없지만, 정보가 없어 어디에나 쓸 수 있는 밋밋한 글입니다.',
+  safeFormat:  '모양도 맞고 지어낸 말도 없지만, 알맹이가 비었습니다. 상황을 알려 주세요.',
+  safeContext: '지어낸 말 없이 내 상황에 맞습니다. 형식을 정하면 바로 쓸 수 있습니다.',
+  safeTailored:'바로 쓸 수 있는 답입니다. 지어낸 말이 없습니다.'
+};
+const STORE_KEY = 'wb-w1-builder-best';
+
+/* ===================== 여기부터 게임 동작 ===================== */
+const $ = id => document.getElementById(id);
+const slotById = Object.fromEntries(SLOTS.map(s => [s.id, s]));
+const MAX_TOTAL = stages.length * 100;
+
+let state = null;      // {idx, placed:{slotId:cardIndex}, order:[cardIndex], results:[]}
+let pickedCard = null; // 시트에서 고르는 중인 카드 번호
+
+function esc(s){return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function markUp(s){return esc(s).replace(/\{\{(.+?)\}\}/g, '<u>$1</u>');}
+function countFab(s){return (s.match(/\{\{/g) || []).length;}
+function loadBest(){try{const v = parseInt(localStorage.getItem(STORE_KEY), 10);return isNaN(v) ? null : v;}catch(e){return null;}}
+function saveBest(v){try{localStorage.setItem(STORE_KEY, String(v));}catch(e){}}
+function shuffle(a){for(let i = a.length - 1; i > 0; i--){const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]];}return a;}
+function show(id){
+  ['s-start','s-play','s-grade','s-result'].forEach(s => { $(s).hidden = (s !== id); });
+  window.scrollTo(0, 0);
+}
+function starsHtml(n){return '<b>' + '★'.repeat(n) + '</b>' + '★'.repeat(3 - n);}
+
+/* 지금 조립된 질문을 평가 */
+function evaluate(stage, placed){
+  const q = id => placed[id] != null ? stage.cards[placed[id]].quality : null;
+  const sit = q('situation') === 'good', fmt = q('format') === 'good', safe = q('safeguard') === 'good';
+  let key;
+  if (safe) key = sit ? (fmt ? 'safeTailored' : 'safeContext') : (fmt ? 'safeFormat' : 'safeVague');
+  else key = sit ? (fmt ? 'tailored' : 'context') : (fmt ? 'format' : 'vague');
+  let text = stage.previews[key];
+  let score = 0, badCount = 0;
+  const lines = [];
+  SLOTS.forEach(s => {
+    const ci = placed[s.id];
+    if (ci == null) { lines.push({slot:s, card:null, pts:0}); return; }
+    const c = stage.cards[ci];
+    let pts = 0;
+    if (c.quality === 'good') pts = s.weight;
+    else if (c.quality === 'weak') pts = Math.round(s.weight * WEAK_RATE);
+    else { pts = -BAD_PENALTY; badCount++; if (c.echo) text += '\n' + c.echo; }
+    score += pts;
+    lines.push({slot:s, card:c, pts});
+  });
+  score = Math.max(0, Math.min(100, score));
+  const stars = score >= STAR3 ? 3 : score >= PASS ? 2 : 1;
+  return {key, text, fab:countFab(text), score, stars, lines, badCount,
+          filled: lines.filter(l => l.card).length, sit, fmt, safe};
+}
+
+function startGame(){
+  state = {idx:0, placed:{}, order:[], results:[]};
+  startStage();
+}
+function startStage(){
+  const st = stages[state.idx];
+  state.placed = {};
+  state.order = shuffle(st.cards.map((_, i) => i));
+  $('hudStage').textContent = '스테이지 ' + (state.idx + 1) + ' / ' + stages.length;
+  $('bossWho').textContent = st.who + '의 한 줄 지시';
+  $('bossSay').textContent = '"' + st.boss + '"';
+  $('facts').innerHTML = st.facts.map(f => '<li' + (f.indexOf('미정') === 0 ? ' class="tbd"' : '') + '>' + esc(f) + '</li>').join('');
+  show('s-play');
+  render();
+}
+
+function render(popSlot){
+  const st = stages[state.idx];
+  const ev = evaluate(st, state.placed);
+  const total = state.results.reduce((a, r) => a + r.score, 0);
+  $('hudTotal').textContent = '총점 ' + total + '점';
+
+  // 게이지
+  let dots = '';
+  for (let i = 0; i < MAX_DOTS; i++) dots += '<i' + (i < ev.fab ? ' class="on"' : '') + '></i>';
+  $('dots').innerHTML = dots;
+  $('fabVal').textContent = ev.fab + '개';
+  $('fabVal').className = 'val ' + (ev.fab === 0 ? 'zero' : 'some');
+  $('qBar').style.width = ev.score + '%';
+  $('qVal').textContent = ev.score + '점';
+
+  // 슬롯
+  $('slots').innerHTML = SLOTS.map(s => {
+    const ci = state.placed[s.id];
+    const inner = ci == null
+      ? '<div class="fill">' + (s.id === 'request' ? '비어 있음 (팀장 말 그대로)' : '비어 있음') + '</div>'
+      : '<button type="button" class="fill" data-remove="' + s.id + '" aria-label="' + s.name + ' 카드 빼기"><span>' + esc(st.cards[ci].text) + '</span><span class="x">빼기</span></button>';
+    return '<div class="slot' + (popSlot === s.id ? ' pop' : '') + '"><div class="name">' + s.name + '</div>' + inner + '</div>';
+  }).join('');
+
+  // 미리보기
+  const ans = $('answer');
+  ans.innerHTML = markUp(ev.text);
+  ans.classList.remove('flash'); void ans.offsetWidth; ans.classList.add('flash');
+  $('coach').textContent = COACH[ev.key];
+  const warn = $('warn');
+  warn.hidden = ev.badCount === 0;
+  warn.textContent = ev.badCount ? '주의: 질문에 넣으면 안 되는 내용이 ' + ev.badCount + '개 들어 있습니다.' : '';
+  $('chips').innerHTML = [['상황', ev.sit], ['형식', ev.fmt], ['안전장치', ev.safe]]
+    .map(c => '<span' + (c[1] ? ' class="on"' : '') + '>' + c[0] + (c[1] ? ' 반영됨' : ' 없음') + '</span>').join('');
+
+  // 카드 더미
+  const used = new Set(Object.values(state.placed));
+  const left = state.order.filter(i => !used.has(i));
+  $('pileCount').textContent = '(' + left.length + '장)';
+  $('pile').innerHTML = left.map(i => '<button type="button" class="pcard" data-card="' + i + '">' + esc(st.cards[i].text) + '</button>').join('')
+    || '<p class="note">남은 카드가 없습니다.</p>';
+}
+
+/* 칸 고르기 시트 */
+function openSheet(ci){
+  pickedCard = ci;
+  const st = stages[state.idx];
+  $('sheetCard').textContent = st.cards[ci].text;
+  $('sheetHint').textContent = '';
+  $('sheetGrid').innerHTML = SLOTS.map(s =>
+    '<button type="button" class="btn ghost' + (state.placed[s.id] != null ? ' used' : '') + '" data-slot="' + s.id + '">' + s.name + '</button>').join('');
+  $('backdrop').hidden = false;
+}
+function closeSheet(){ $('backdrop').hidden = true; pickedCard = null; }
+function chooseSlot(slotId){
+  if (pickedCard == null) return;
+  const card = stages[state.idx].cards[pickedCard];
+  if (card.slot !== slotId) {
+    const sheet = $('sheet');
+    sheet.classList.remove('shake'); void sheet.offsetWidth; sheet.classList.add('shake');
+    $('sheetHint').textContent = '"' + slotById[slotId].name + '" 칸이 아닙니다. ' + slotById[card.slot].hint;
+    return;
+  }
+  state.placed[slotId] = pickedCard;   // 이미 있던 카드는 더미로 돌아갑니다
+  closeSheet();
+  render(slotId);
+  $('preview').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+/* 보내기 → 스테이지 채점 */
+function send(){
+  const st = stages[state.idx];
+  const ev = evaluate(st, state.placed);
+  state.results.push(ev);
+  $('gEyebrow').textContent = '스테이지 ' + (state.idx + 1) + ' 채점 · ' + st.who;
+  $('gStars').innerHTML = starsHtml(ev.stars);
+  $('gScore').textContent = ev.score + '점';
+  $('gVerdict').textContent = ev.score >= PASS ? '통과입니다.' : '조금 아쉽습니다. 상황과 형식을 먼저 챙겨 보세요.';
+  const sentParts = SLOTS.map(s => state.placed[s.id] != null ? st.cards[state.placed[s.id]].text : (s.id === 'request' ? st.boss : null)).filter(Boolean);
+  $('gSent').textContent = sentParts.join('\n');
+  $('gFab').textContent = '· 지어낸 말 ' + ev.fab + '개';
+  $('gAnswer').innerHTML = markUp(ev.text);
+  $('gLines').innerHTML = ev.lines.map(l => {
+    const key = l.slot.id === 'situation' || l.slot.id === 'format';
+    if (!l.card) {
+      return '<li><div class="head"><span>' + l.slot.name + '</span><span class="pts none">비어 있음</span></div><div class="w">'
+        + (key ? '효과가 가장 큰 요소입니다. 다음에는 꼭 넣어 보세요.'
+           : l.slot.id === 'safeguard' ? '한 문장만 넣어도 지어낸 말이 사라집니다.' : '비워 두어도 괜찮습니다.') + '</div></li>';
+    }
+    const tag = l.card.quality === 'good' ? (l.slot.id === 'safeguard' ? '보너스 ' : '') : l.card.quality === 'weak' ? '막연함 ' : '감점 ';
+    const cls = l.pts > 0 ? 'plus' : 'minus';
+    return '<li><div class="head"><span>' + l.slot.name + '</span><span class="pts ' + (l.card.quality === 'weak' ? 'none' : cls) + '">' + tag + (l.pts > 0 ? '+' : '') + l.pts + '</span></div>'
+      + '<div class="q">' + esc(l.card.text) + '</div><div class="w">' + esc(l.card.why) + '</div></li>';
+  }).join('');
+  let tip = '<p style="font-weight:800">다 넣지 않아도 됩니다. 효과가 큰 건 상황과 형식입니다.</p>';
+  if (ev.score >= PASS && ev.filled < SLOTS.length) tip += '<p style="margin-top:6px">이번에는 6칸 중 ' + ev.filled + '칸만 채우고 통과했습니다.</p>';
+  else if (ev.score < PASS) tip += '<p style="margin-top:6px">상황(30점)과 형식(30점)만 제대로 넣어도 통과합니다.</p>';
+  if (ev.badCount) tip += '<p style="margin-top:6px">확정되지 않은 정보와 입력 금지 정보는 질문에 넣지 않습니다.</p>';
+  $('gTip').innerHTML = tip;
+  $('btnNext').textContent = state.idx + 1 < stages.length ? '다음 스테이지' : '결과 보기';
+  show('s-grade');
+}
+
+function next(){
+  if (state.idx + 1 < stages.length) { state.idx++; startStage(); }
+  else finish();
+}
+
+function finish(){
+  const total = state.results.reduce((a, r) => a + r.score, 0);
+  const starSum = state.results.reduce((a, r) => a + r.stars, 0);
+  const prev = loadBest();
+  const isBest = prev == null || total > prev;
+  if (isBest) saveBest(total);
+  $('rTotal').textContent = total + ' / ' + MAX_TOTAL + '점';
+  $('rBest').textContent = '별 ' + starSum + ' / ' + (stages.length * 3) + '개 · '
+    + (isBest ? '최고 점수를 새로 썼습니다.' : '내 최고 점수 ' + prev + '점');
+  $('rStages').innerHTML = state.results.map((r, i) =>
+    '<div class="stagerow"><span><b>' + (i + 1) + '.</b> ' + esc(stages[i].who.split(' · ')[0]) + '</span><span class="stars">' + starsHtml(r.stars) + '</span><b>' + r.score + '점</b></div>').join('');
+  const fix = [];
+  state.results.forEach((r, i) => {
+    r.lines.forEach(l => {
+      if (l.card && l.card.quality !== 'good')
+        fix.push('<li><div class="head"><span>' + (i + 1) + '스테이지 · ' + l.slot.name + '</span><span class="pts ' + (l.card.quality === 'bad' ? 'minus' : 'none') + '">' + (l.card.quality === 'bad' ? '넣으면 안 됨' : '막연함') + '</span></div><div class="q">' + esc(l.card.text) + '</div><div class="w">' + esc(l.card.why) + '</div></li>');
+      else if (!l.card && (l.slot.id === 'situation' || l.slot.id === 'format'))
+        fix.push('<li><div class="head"><span>' + (i + 1) + '스테이지 · ' + l.slot.name + '</span><span class="pts none">비어 있음</span></div><div class="w">' + l.slot.name + ' 칸은 효과가 가장 큰 요소입니다.</div></li>');
+    });
+    if (!r.safe) fix.push('<li><div class="head"><span>' + (i + 1) + '스테이지 · 안전장치</span><span class="pts none">없음</span></div><div class="w">답에 지어낸 말이 ' + r.fab + '개 남았습니다. "내가 말하지 않은 것은 쓰지 마" 한 문장이면 막을 수 있습니다.</div></li>');
+  });
+  $('rFix').innerHTML = fix.join('') || '<li>고칠 곳이 없습니다. 네 번 모두 좋은 질문이었습니다.</li>';
+  show('s-result');
+}
+
+/* 이벤트 */
+$('btnStart').addEventListener('click', startGame);
+$('btnAgain').addEventListener('click', startGame);
+$('btnSend').addEventListener('click', send);
+$('btnNext').addEventListener('click', next);
+$('pile').addEventListener('click', e => {
+  const b = e.target.closest('[data-card]');
+  if (b) openSheet(parseInt(b.dataset.card, 10));
+});
+$('slots').addEventListener('click', e => {
+  const b = e.target.closest('[data-remove]');
+  if (b) { delete state.placed[b.dataset.remove]; render(); }
+});
+$('sheetGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-slot]');
+  if (b) chooseSlot(b.dataset.slot);
+});
+$('sheetCancel').addEventListener('click', closeSheet);
+$('backdrop').addEventListener('click', e => { if (e.target === $('backdrop')) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('backdrop').hidden) closeSheet(); });
+
+(function init(){
+  const b = loadBest();
+  $('bestStart').textContent = b == null ? '' : '내 최고 점수: ' + b + ' / ' + MAX_TOTAL + '점';
+})();
+</script>
+</body>
+</html>
