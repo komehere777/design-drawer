@@ -55,6 +55,13 @@
   .review:first-of-type{border-top:0}
   .lesson b{color:var(--orange)}
   [hidden]{display:none!important}
+/* 데스크탑 배치 */
+@media (min-width:900px){
+#screen:has(.ans){display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;align-items:stretch}
+#screen:has(.ans)>*{grid-column:1/-1}
+#screen:has(.ans)>.ans{grid-column:auto}
+#pick-crit{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+}
 </style>
 </head>
 <body>

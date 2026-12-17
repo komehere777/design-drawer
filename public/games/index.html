@@ -18,6 +18,14 @@ a.game:active{transform:scale(.99)}
 .intro{font-size:1.05rem;color:#4A5160;margin:0}
 .muted{font-size:1rem}
 footer{margin-top:24px;text-align:center}
+/* 데스크탑 배치 */
+@media (min-width:900px){
+.list{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:28px}
+a.game{display:flex;flex-direction:column;transition:transform .15s,border-color .15s}
+a.game:hover{transform:translateY(-3px);border-color:var(--orange)}
+.game .meta{margin-top:auto;padding-top:12px}
+.intro{font-size:1.15rem}
+}
 </style>
 </head>
 <body>

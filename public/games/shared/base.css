@@ -20,3 +20,15 @@ h2{font-size:1.2rem;margin:8px 0}
 .muted{color:var(--muted);font-size:.9rem}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 .lesson{border-left:6px solid var(--orange);background:var(--navy);color:#F6F5F1;border-radius:12px;padding:14px 16px}
+
+/* 데스크탑: 화면이 넓으면 글자와 폭을 키운다 */
+@media (min-width:900px){
+  html{font-size:18px}
+  .app{max-width:1080px;padding:0 40px 40px}
+  .topbar{padding:20px 0}
+  .topbar img{width:34px;height:34px}
+  h1{font-size:2.1rem}
+  .card{padding:22px 24px}
+  .btn{cursor:pointer}
+  .btn.block{max-width:420px;margin-left:auto;margin-right:auto;display:flex}
+}
