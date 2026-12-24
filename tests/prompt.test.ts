@@ -77,6 +77,13 @@ describe('업종 추천', () => {
     for (const i of INDUSTRIES) expect(i.sections.join(), i.id).not.toMatch(/proof|testimonials|pricing|gallery/);
   });
 
+  it('수업에서 쓰는 기본 섹션 여섯 개가 모두 들어 있다', () => {
+    for (const i of INDUSTRIES) {
+      const types = i.sections.map((k) => k.split('.')[0]);
+      for (const t of ['nav', 'hero', 'about', 'faq', 'cta', 'footer']) expect(types, i.id).toContain(t);
+    }
+  });
+
   it('고른 업종이 주소에 남고, 모르는 업종은 버린다', () => {
     const sel = { theme: 'b', sections: ['hero.split'], industry: 'legal' };
     expect(decodeSelection('#' + encodeSelection(sel), data)).toEqual(sel);

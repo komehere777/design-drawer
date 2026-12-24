@@ -4,6 +4,7 @@
 //
 // 후기·신뢰 로고·통계·가격표는 추천에 넣지 않는다. 실제 자료가 없으면 AI가 지어내기 쉬운 섹션이다.
 // 갤러리도 사진이 여러 장 있어야 채워지므로 넣지 않는다. 필요한 사람은 빌더에서 켜면 된다.
+// 모든 업종에 내비게이션, 히어로, 소개, 자주 묻는 질문, CTA, 푸터가 들어 있다. 4주차 수업이 이 여섯 개를 기준으로 진행된다.
 export interface Industry {
   id: string;
   nameKo: string;
@@ -82,7 +83,7 @@ export const INDUSTRIES: Industry[] = [
     whyKo: '색을 아낀 화면이라 글과 자료에 집중하게 합니다.',
     briefKo: '예: 투자자에게 보내는 분기 소식 페이지. 이번 분기에 한 일과 다음 일정을 알리고 문의를 받는다.',
     theme: 'clean-minimal',
-    sections: ['nav.simple', 'hero.statement', 'about.story', 'faq.accordion', 'contact.channels', 'footer.columns'],
+    sections: ['nav.simple', 'hero.statement', 'about.story', 'faq.accordion', 'cta.banner', 'footer.columns'],
     name: 'Investment and REIT updates',
     avoid: 'playful visuals, implied guarantees of returns, decorative charts without real data',
   },
@@ -122,7 +123,7 @@ export const INDUSTRIES: Industry[] = [
     whyKo: '자연스러운 흙색과 이끼색이 음식과 매장 사진을 편안하게 감쌉니다.',
     briefKo: '예: 동네 카페 소개 페이지. 대표 메뉴와 매장 분위기를 보여 주고 찾아오는 길을 알린다.',
     theme: 'nature-organic',
-    sections: ['nav.centered', 'hero.split', 'about.story', 'faq.accordion', 'contact.channels', 'footer.minimal'],
+    sections: ['nav.centered', 'hero.split', 'about.story', 'faq.accordion', 'contact.channels', 'cta.banner', 'footer.minimal'],
     name: 'Cafes and restaurants',
     avoid: 'small food photo areas, hidden opening hours or directions',
   },
@@ -142,7 +143,7 @@ export const INDUSTRIES: Industry[] = [
     whyKo: '무엇을 넣어도 무난한 흑백 화면이라 내 일이 먼저 보입니다.',
     briefKo: '예: 나의 업무 소개 페이지. 하는 일과 일하는 방식을 보여 주고 문의 방법을 알린다.',
     theme: 'clean-minimal',
-    sections: ['nav.simple', 'hero.statement', 'about.story', 'features.alternating', 'contact.channels', 'footer.minimal'],
+    sections: ['nav.simple', 'hero.statement', 'about.story', 'faq.accordion', 'cta.banner', 'footer.minimal'],
     name: 'Personal and professional profile',
     avoid: 'generic corporate templates, buzzwords, inflated claims about experience',
   },
