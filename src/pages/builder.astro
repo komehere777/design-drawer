@@ -2,11 +2,22 @@
 import Layout from '../layouts/Layout.astro';
 import { url } from '../lib/url';
 import SamplePicker from '../components/SamplePicker.astro';
+import { INDUSTRIES } from '../lib/industries';
 import { STACKS } from '../lib/prompt';
 ---
 <Layout title="빌더" current="builder" bare>
   <div class="builder" data-builder data-data-url={url('/data.json')} data-preview-url={url('/preview/')}>
     <aside class="bside" aria-label="디자인 고르기">
+      <div class="group">
+        <label class="field">업종으로 추천받기 (선택)
+          <select class="select" data-industry>
+            <option value="">업종을 고르세요</option>
+            {INDUSTRIES.map((i) => <option value={i.id}>{i.nameKo}</option>)}
+          </select>
+        </label>
+        <p class="small sub" data-industry-note aria-live="polite"></p>
+      </div>
+
       <div class="group">
         <div class="group-head"><h2 class="group-title">1. 테마</h2><a class="small sub" href={url('/themes/')}>자세히 보기</a></div>
         <div class="themepick" data-themes></div>

@@ -2,15 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { buildPageSpec, buildPrompt, buildSectionPrompt, buildThemePrompt } from '../src/lib/prompt';
 import { decodeSelection, encodeSelection, sectionsHtml, toPromptSections } from '../src/lib/selection';
 import type { SiteData } from '../src/lib/types';
+import { INDUSTRIES } from '../src/lib/industries';
 import { DEFAULT_SECTIONS, THUMB_SECTIONS } from '../src/site.config';
-import { loadSections } from './helpers';
+import { loadSections, loadThemes } from './helpers';
 
 const sectionTypes = loadSections()
   .sort((a, b) => a.type.order - b.type.order)
   .map(({ id, type }) => ({ id, name: type.name, nameKo: type.nameKo, descKo: type.descKo, variants: type.variants }));
 
 const theme = (id: string) => ({ id, name: id, description: '', nameKo: id, summaryKo: '', bestFor: '', tags: [], mode: 'light' as const, fontLinks: [], vars: {}, palette: [], designMd: `---\nname: ${id}\n---\n\n## Overview\n` });
-const data: SiteData = { themes: [theme('a'), theme('b')], sectionTypes, samples: [], kitHtml: '', defaults: { theme: 'a', sections: DEFAULT_SECTIONS, sample: 'moa' } };
+const data: SiteData = { themes: [theme('a'), theme('b')], sectionTypes, samples: [], industries: INDUSTRIES, kitHtml: '', defaults: { theme: 'a', sections: DEFAULT_SECTIONS, sample: 'moa' } };
 
 describe('섹션 파일', () => {
   it('12종이고 종류마다 변형이 3개씩 있다', () => {
@@ -59,6 +60,30 @@ describe('선택 상태', () => {
   });
 });
 
+describe('업종 추천', () => {
+  it('실제로 있는 테마와 섹션만 가리키고 id가 겹치지 않는다', () => {
+    const themes = new Set(loadThemes().map((t) => t.id));
+    const known = new Set(sectionTypes.flatMap((t) => t.variants.map((v) => `${t.id}.${v.id}`)));
+    expect(new Set(INDUSTRIES.map((i) => i.id)).size).toBe(INDUSTRIES.length);
+    for (const i of INDUSTRIES) {
+      expect(themes.has(i.theme), i.id).toBe(true);
+      for (const key of i.sections) expect(known.has(key), `${i.id} ${key}`).toBe(true);
+      const types = i.sections.map((k) => k.split('.')[0]);
+      expect(new Set(types).size, i.id).toBe(types.length);
+    }
+  });
+
+  it('지어내기 쉬운 섹션은 추천하지 않는다', () => {
+    for (const i of INDUSTRIES) expect(i.sections.join(), i.id).not.toMatch(/proof|testimonials|pricing|gallery/);
+  });
+
+  it('고른 업종이 주소에 남고, 모르는 업종은 버린다', () => {
+    const sel = { theme: 'b', sections: ['hero.split'], industry: 'legal' };
+    expect(decodeSelection('#' + encodeSelection(sel), data)).toEqual(sel);
+    expect(decodeSelection('t=b&s=hero.split&i=nope', data)).toEqual({ theme: 'b', sections: ['hero.split'] });
+  });
+});
+
 describe('프롬프트', () => {
   const sections = toPromptSections(data, ['nav.pill', 'hero.statement', 'footer.big']);
 
@@ -85,6 +110,22 @@ describe('프롬프트', () => {
     const p = buildPrompt({ themeName: 'x', designMd: 'x', sections: [], stack: 'html', brief: '   ' });
     expect(p).toContain('(Describe the site here');
     expect(p).toContain('No sections selected');
+  });
+
+  it('받지 않은 정보는 비워 두고, 받은 사진과 영상은 쓰게 한다', () => {
+    const p = buildPrompt({ themeName: 'x', designMd: 'x', sections, stack: 'html', brief: 'x' });
+    for (const text of [p, buildSectionPrompt(sections[0])]) {
+      expect(text).toContain('Never invent prices');
+      expect(text).toContain('[가격 준비 중]');
+      expect(text).toContain('use those files');
+    }
+    expect(p).not.toContain('Do not leave placeholder');
+    expect(p).not.toContain('**Industry:**');
+  });
+
+  it('업종을 고르면 업종과 피할 점이 들어간다', () => {
+    const p = buildPrompt({ themeName: 'x', designMd: 'x', sections, stack: 'html', brief: 'x', industry: INDUSTRIES[0] });
+    expect(p).toContain(`**Industry:** ${INDUSTRIES[0].name}. Avoid ${INDUSTRIES[0].avoid}.`);
   });
 
   it('테마 프롬프트와 섹션 프롬프트를 만든다', () => {

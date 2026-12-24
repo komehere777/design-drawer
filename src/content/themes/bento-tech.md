@@ -185,7 +185,7 @@ Quick and precise: `{motion.state-change.duration}` with `{motion.state-change.t
 - **Tone of voice:** Confident, technical, and brief. Speak to people who build things.
 - **Korean register:** Concise 합니다체 or noun-ending lines. Keep English technical terms in English (API, CLI, SDK).
 - **Button and action labels:** Short, such as "시작하기", "문서 보기", or "GitHub에서 보기".
-- **Numbers:** Show real metrics, such as latency, counts, and version numbers.
+- **Numbers:** Show metrics such as latency, counts, and version numbers only when the site owner has supplied them.
 
 ## Components
 

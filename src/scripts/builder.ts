@@ -9,6 +9,9 @@ import { setupFrame } from './frames';
 const root = document.querySelector<HTMLElement>('[data-builder]')!;
 const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
 const data: SiteData = await (await fetch(root.dataset.dataUrl!)).json();
+const brief = $<HTMLTextAreaElement>('[data-brief]');
+const industrySelect = $<HTMLSelectElement>('[data-industry]');
+const sampleSelect = $<HTMLSelectElement>('[data-sample-picker]');
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 interface State {
@@ -18,11 +21,12 @@ interface State {
   variant: Record<string, string>;
   brief: string;
   stack: StackId;
+  industry?: string;
 }
 
 const STORE = 'design-drawer:builder';
 
-function fromSelection(query: string): Pick<State, 'theme' | 'order' | 'on' | 'variant'> {
+function fromSelection(query: string): Pick<State, 'theme' | 'order' | 'on' | 'variant' | 'industry'> {
   const sel = decodeSelection(query, data);
   const variant: Record<string, string> = Object.fromEntries(data.sectionTypes.map((t) => [t.id, t.variants[0].id]));
   const picked: string[] = [];
@@ -40,7 +44,7 @@ function fromSelection(query: string): Pick<State, 'theme' | 'order' | 'on' | 'v
     const before = canonical.slice(0, canonical.indexOf(type)).reverse().find((t) => order.includes(t));
     order.splice(before ? order.indexOf(before) + 1 : 0, 0, type);
   }
-  return { theme: sel.theme, order, on: new Set(picked), variant };
+  return { theme: sel.theme, order, on: new Set(picked), variant, industry: sel.industry };
 }
 
 function loadSaved(): { brief: string; stack: StackId } {
@@ -54,10 +58,11 @@ function loadSaved(): { brief: string; stack: StackId } {
 
 const state: State = { ...fromSelection(location.hash), ...loadSaved() };
 
-const selection = () => ({ theme: state.theme, sections: state.order.filter((t) => state.on.has(t)).map((t) => `${t}.${state.variant[t]}`) });
+const selection = () => ({ theme: state.theme, sections: state.order.filter((t) => state.on.has(t)).map((t) => `${t}.${state.variant[t]}`), industry: state.industry });
+const currentIndustry = () => data.industries.find((i) => i.id === state.industry);
 const currentTheme = () => data.themes.find((t) => t.id === state.theme)!;
 const prompt = () =>
-  buildPrompt({ themeName: currentTheme().name, designMd: currentTheme().designMd, sections: toPromptSections(data, selection().sections), stack: state.stack, brief: state.brief });
+  buildPrompt({ themeName: currentTheme().name, designMd: currentTheme().designMd, sections: toPromptSections(data, selection().sections), stack: state.stack, brief: state.brief, industry: currentIndustry() });
 
 // ── 미리보기 ─────────────────────────────────────
 const frame = setupFrame($('[data-pf]'));
@@ -106,6 +111,16 @@ function renderSections() {
     .join('');
 }
 
+function renderIndustry() {
+  const industry = currentIndustry();
+  industrySelect.value = industry?.id ?? '';
+  $('[data-industry-note]').textContent = industry
+    ? `추천 테마는 ${data.themes.find((t) => t.id === industry.theme)!.nameKo}. ${industry.whyKo} 아래에서 자유롭게 바꾸세요.`
+    : '고르면 어울리는 테마와 섹션으로 바뀝니다. 건너뛰고 직접 골라도 됩니다.';
+  const sample = data.samples.find((s) => s.id === sampleSelect.value);
+  brief.placeholder = industry?.briefKo ?? sample?.briefKo ?? '';
+}
+
 function renderOutput() {
   $('[data-out="prompt"]').textContent = prompt();
   $('[data-out="design"]').textContent = currentTheme().designMd;
@@ -115,6 +130,7 @@ function renderOutput() {
 function update(parts: { themes?: boolean; sections?: boolean } = {}, focus?: PreviewFocus) {
   if (parts.themes) renderThemes();
   if (parts.sections) renderSections();
+  renderIndustry();
   renderOutput();
   postPreview(focus);
   history.replaceState(null, '', `#${encodeSelection(selection())}`);
@@ -122,6 +138,14 @@ function update(parts: { themes?: boolean; sections?: boolean } = {}, focus?: Pr
 }
 
 // ── 조작 ─────────────────────────────────────────
+industrySelect.addEventListener('change', () => {
+  const industry = data.industries.find((i) => i.id === industrySelect.value);
+  // 업종을 지우면 지금 고른 테마와 섹션은 그대로 둔다.
+  if (industry) Object.assign(state, fromSelection(encodeSelection({ theme: industry.theme, sections: industry.sections, industry: industry.id })));
+  else state.industry = undefined;
+  update({ themes: true, sections: true });
+});
+
 $('[data-themes]').addEventListener('click', (e) => {
   const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-theme]');
   if (!btn) return;
@@ -168,7 +192,6 @@ $('[data-reset]').addEventListener('click', () => {
   update({ sections: true });
 });
 
-const brief = $<HTMLTextAreaElement>('[data-brief]');
 brief.value = state.brief;
 brief.addEventListener('input', () => {
   state.brief = brief.value;
@@ -195,15 +218,9 @@ view.addEventListener('click', (e) => {
   samplePick.hidden = btn.dataset.v !== 'preview';
 });
 
-// 예시 내용을 바꾸면 "어떤 사이트인가요?" 칸의 예시도 그 주제로 바꾼다. (미리보기는 iframe이 스스로 다시 그린다.)
+// 예시 내용을 바꾸면 "어떤 사이트인가요?" 칸의 예시도 그 주제로 바꾼다. 업종을 골랐으면 업종 예시가 먼저다. (미리보기는 iframe이 스스로 다시 그린다.)
 const samplePick = $<HTMLElement>('.samplepick');
-const sampleSelect = $<HTMLSelectElement>('[data-sample-picker]');
-const showBriefExample = () => {
-  const sample = data.samples.find((s) => s.id === sampleSelect.value);
-  if (sample) brief.placeholder = sample.briefKo;
-};
-sampleSelect.addEventListener('change', showBriefExample);
-showBriefExample();
+sampleSelect.addEventListener('change', renderIndustry);
 
 device.addEventListener('click', (e) => {
   const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-w]');

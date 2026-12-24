@@ -183,7 +183,7 @@ Motion is nearly invisible. Hover and focus changes use `{motion.state-change.du
 - **Tone of voice:** Plain, calm, and exact. Short sentences. No exclamation marks and no hype words.
 - **Korean register:** Use the polite 해요체 for body copy ("모임을 한곳에서 관리해요") and noun-ending phrases for headlines.
 - **Button and action labels:** A verb phrase that names the outcome, such as "무료로 시작하기" or "문의 보내기". Never "확인" or "클릭".
-- **Numbers:** Use specific figures over vague claims ("동아리 320곳", not "수많은 동아리").
+- **Numbers:** Use a specific figure when the site owner has supplied one. Otherwise describe plainly, without a number or a vague boast.
 
 ## Components
 

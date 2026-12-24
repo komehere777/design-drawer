@@ -30,12 +30,25 @@ export interface PromptSection {
   spec: string;
 }
 
+/** 업종을 골랐을 때 프롬프트에 한 줄로 들어가는 정보. */
+export interface PromptIndustry {
+  name: string;
+  avoid: string;
+}
+
+// 빌더와 섹션 프롬프트가 함께 쓰는 규칙. 받지 않은 정보는 지어내지 않고, 받은 사진·영상은 그대로 쓴다.
+const FACTS =
+  'Use only facts the user has given: in this prompt, in the messages around it, or in attached files. Never invent prices, dates, statistics, ratings, reviews, people, client or partner names, awards, addresses, or contact details. Where a fact is missing, keep the layout and write a short Korean marker that names what is needed, such as `[가격 준비 중]` or `[고객 후기 준비 중]`. General wording that claims no fact should still be complete, natural Korean, not lorem ipsum.';
+const MEDIA =
+  'If the user attaches photos or videos or names their files, use those files with relative paths, exactly as named, with `object-fit: cover` for photos, playback controls for videos, and Korean alt text. Everywhere else, draw a placeholder with CSS or inline SVG in the design system\'s colors. Do not use stock photos or other external images.';
+
 export interface PromptInput {
   themeName: string;
   designMd: string;
   sections: PromptSection[];
   stack: StackId;
   brief: string;
+  industry?: PromptIndustry;
 }
 
 const FENCE = '````';
@@ -56,13 +69,15 @@ export function buildPrompt(input: PromptInput): string {
   const stack = STACKS[input.stack] ?? STACKS[DEFAULT_STACK];
   const brief = input.brief.trim() || '(Describe the site here: what it is, who it is for, and what a visitor should do.)';
 
+  const industry = input.industry ? `\n- **Industry:** ${input.industry.name}. Avoid ${input.industry.avoid}.` : '';
+
   return `Build a website that follows the design system and page structure below.
 
 ## Project
 
-- **What the site is:** ${brief}
+- **What the site is:** ${brief}${industry}
 - **Tech stack:** ${stack.line}
-- **Copy language:** Korean. Write real, specific copy for this site. Do not leave placeholder or lorem ipsum text.
+- **Copy language:** Korean, written for this site and its visitors.
 
 ## Page structure
 
@@ -72,13 +87,14 @@ ${buildPageSpec(input.sections)}
 
 ## Rules
 
-1. The design system below ("${input.themeName}") is the source of truth for every color, font, size, radius, shadow, and spacing value. Save it as \`DESIGN.md\` in the project root if you can write files, and read it again before styling each section.
-2. ${stack.tokens}
-3. The section descriptions define layout and content only. All visual styling comes from the design system, so the same section must look different under a different DESIGN.md. If the two disagree about layout or breakpoints, the section description wins; if they disagree about styling, the design system wins.
-4. Where a section asks for a "small" button, make it 8px shorter than the standard button height with about 30% less horizontal padding. Where it says "bold", use the heaviest weight the design system already uses for labels or headings, not a new one.
-5. Make the page responsive from 360px to 1440px wide, and follow the responsive and accessibility rules in the design system.
-6. Use no external images. Where a section calls for media, draw a placeholder with CSS or inline SVG in the design system's colors.
-7. When you finish, list any place where you had to deviate from the design system and why.
+1. **Facts first.** ${FACTS} This rule wins over the section descriptions and the design system, including any request there for names, numbers, or quotes.
+2. The design system below ("${input.themeName}") is the source of truth for every color, font, size, radius, shadow, and spacing value. Save it as \`DESIGN.md\` in the project root if you can write files, and read it again before styling each section.
+3. ${stack.tokens}
+4. The section descriptions define layout and content only. All visual styling comes from the design system, so the same section must look different under a different DESIGN.md. If the two disagree about layout or breakpoints, the section description wins; if they disagree about styling, the design system wins.
+5. Where a section asks for a "small" button, make it 8px shorter than the standard button height with about 30% less horizontal padding. Where it says "bold", use the heaviest weight the design system already uses for labels or headings, not a new one.
+6. Make the page responsive from 360px to 1440px wide, and follow the responsive and accessibility rules in the design system.
+7. ${MEDIA}
+8. When you finish, list in Korean every \`준비 중\` item the user still needs to supply, then any place where you had to deviate from the design system and why.
 
 ## DESIGN.md
 
@@ -109,8 +125,8 @@ export function buildSectionPrompt(section: PromptSection): string {
 
 Rules:
 - Take every color, font, size, radius, shadow, and spacing value from the project's \`DESIGN.md\`. If the project has no DESIGN.md, match the styles already used on the page.
-- Write the copy in Korean, specific to this site. No placeholder text.
+- Write the copy in Korean, specific to this site. ${FACTS}
 - Make it responsive from 360px to 1440px wide, with semantic HTML and visible focus states.
-- Use no external images. Draw media placeholders with CSS or inline SVG.
+- ${MEDIA}
 `;
 }

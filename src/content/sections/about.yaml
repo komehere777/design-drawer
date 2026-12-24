@@ -9,8 +9,8 @@ variants:
     descKo: 왼쪽에 큰 제목, 오른쪽에 긴 글을 둡니다. 만든 이유를 글로 풀어 쓸 때 좋습니다.
     spec: |
       A two-column section aligned to the top, on the alternate surface color. Left: an eyebrow label and a
-      second-level headline. Right, wider than the left: two paragraphs in the large body style, then a signature block
-      with a round avatar, a name, and a role. Below 900px the columns stack.
+      second-level headline. Right, wider than the left: two paragraphs in the large body style, then, only if the
+      user named a person, a signature block with a round avatar, a name, and a role. Below 900px the columns stack.
     html: |
       <section class="sec sec--alt about-story">
         <div class="wrap split split--top split--wide-right">

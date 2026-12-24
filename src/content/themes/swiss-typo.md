@@ -183,7 +183,7 @@ Almost none: `{motion.state-change.duration}` `{motion.state-change.timingFuncti
 - **Tone of voice:** Objective, concise, and factual. No adjectives that cannot be verified.
 - **Korean register:** Noun-ending headlines and plain 합니다체 body text.
 - **Button and action labels:** One or two words, such as "신청" or "작업 보기".
-- **Numbers:** Use them prominently as dates, counts, and index numbers.
+- **Numbers:** Use index numbers prominently, and dates and counts when the site owner has supplied them.
 
 ## Components
 

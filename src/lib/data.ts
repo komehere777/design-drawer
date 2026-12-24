@@ -1,6 +1,7 @@
 // 콘텐츠 컬렉션을 읽어 페이지와 /data.json이 함께 쓰는 한 덩어리 데이터로 만든다. 빌드 때만 쓴다.
 import { getCollection } from 'astro:content';
 import { buildDesignMd } from './design-md';
+import { INDUSTRIES } from './industries';
 import { KIT_HTML } from './kit';
 import { themePalette, themeToCssVars } from './tokens';
 import type { SiteData } from './types';
@@ -57,7 +58,7 @@ async function load(): Promise<SiteData> {
   if (missing.length) throw new Error(`site.config.ts의 DEFAULT_SECTIONS에 없는 섹션이 있습니다: ${missing.join(', ')}`);
   if (!themes.some((t) => t.id === DEFAULT_THEME)) throw new Error(`DEFAULT_THEME "${DEFAULT_THEME}" 테마가 없습니다`);
 
-  return { themes, sectionTypes, samples, kitHtml: KIT_HTML, defaults: { theme: DEFAULT_THEME, sections: DEFAULT_SECTIONS, sample: DEFAULT_SAMPLE } };
+  return { themes, sectionTypes, samples, industries: INDUSTRIES, kitHtml: KIT_HTML, defaults: { theme: DEFAULT_THEME, sections: DEFAULT_SECTIONS, sample: DEFAULT_SAMPLE } };
 }
 
 export function loadSiteData(): Promise<SiteData> {

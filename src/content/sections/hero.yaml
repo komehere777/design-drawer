@@ -8,7 +8,7 @@ variants:
     nameKo: 가운데 정렬 + 화면 미리보기
     descKo: 제목과 버튼을 가운데 모으고 그 아래 제품 화면을 크게 보여 줍니다.
     spec: |
-      Everything is centered. From top to bottom: a small badge announcing something new, a display-size headline
+      Everything is centered. From top to bottom: a small badge with a short topic label, a display-size headline
       of one or two lines, a muted lead paragraph no wider than about 36em, a row with a primary and a secondary
       button, and then a large visual about 920px wide that sits below the buttons. For a product or service,
       draw a stylized app window with CSS; for any other kind of site, use a wide media placeholder panel instead. Below 560px the buttons stay side by side if they fit, otherwise they stack, and the preview keeps the full container width.
@@ -37,8 +37,8 @@ variants:
     descKo: 왼쪽에 글, 오른쪽에 화면을 나란히 둡니다. 제품이나 서비스를 소개할 때 가장 무난합니다.
     spec: |
       A two-column layout, vertically centered. Left column: an eyebrow label, a display-size headline, a muted lead
-      paragraph, a row with a primary and a secondary button, and a small social-proof line (three overlapping
-      avatars plus one sentence). Right column: one large visual. For a product or service, draw a stylized app window with CSS; for any
+      paragraph, a row with a primary and a secondary button, and, only if the user
+      supplied a real figure or quote, a small social-proof line (three overlapping avatars plus one sentence). Right column: one large visual. For a product or service, draw a stylized app window with CSS; for any
       other kind of site, use a media placeholder panel instead.
       Below 900px the columns stack with the text first and the preview second.
     html: |

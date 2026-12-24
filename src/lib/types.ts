@@ -1,3 +1,5 @@
+import type { Industry } from './industries';
+
 // 빌드와 브라우저가 함께 쓰는 데이터 모양(/data.json).
 export interface ThemeData {
   id: string;
@@ -44,6 +46,7 @@ export interface SiteData {
   themes: ThemeData[];
   sectionTypes: SectionTypeData[];
   samples: SampleData[];
+  industries: Industry[];
   kitHtml: string; // 테마 상세의 컴포넌트 시트
   defaults: { theme: string; sections: string[]; sample: string };
 }

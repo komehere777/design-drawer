@@ -6,6 +6,7 @@ import type { SiteData, VariantData, SectionTypeData } from './types';
 export interface Selection {
   theme: string;
   sections: string[]; // "hero.split" 형식, 위에서 아래 순서
+  industry?: string; // 빌더에서 고른 업종 id. 고르지 않았으면 없다
 }
 
 /** 빌더가 방금 건드린 섹션. 미리보기가 그 섹션으로 이동해서 무엇이 바뀌었는지 보여 준다. */
@@ -15,7 +16,7 @@ export interface PreviewFocus {
 }
 
 export function encodeSelection(sel: Selection): string {
-  return `t=${encodeURIComponent(sel.theme)}&s=${sel.sections.map(encodeURIComponent).join(',')}`;
+  return `t=${encodeURIComponent(sel.theme)}&s=${sel.sections.map(encodeURIComponent).join(',')}${sel.industry ? `&i=${encodeURIComponent(sel.industry)}` : ''}`;
 }
 
 /** 모르는 테마나 섹션은 버리고, 비어 있으면 기본값으로 채운다. */
@@ -24,7 +25,8 @@ export function decodeSelection(query: string, data: SiteData): Selection {
   const theme = data.themes.some((t) => t.id === p.get('t')) ? (p.get('t') as string) : data.defaults.theme;
   const raw = p.get('s');
   const sections = raw === null ? data.defaults.sections : raw.split(',').filter((k) => findVariant(data, k));
-  return { theme, sections };
+  const industry = data.industries.find((i) => i.id === p.get('i'))?.id;
+  return { theme, sections, ...(industry && { industry }) };
 }
 
 export function findVariant(data: SiteData, key: string): { type: SectionTypeData; variant: VariantData } | undefined {
